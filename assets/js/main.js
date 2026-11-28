@@ -550,7 +550,7 @@
       cta.className = "btn btn-primary poster-cta";
       cta.href = config.href || "packages.html";
       cta.setAttribute("aria-label", config.cta || "View the advertised holiday package");
-      cta.textContent = config.ctaLabel || "View This Holiday &rarr;";
+      cta.textContent = config.ctaLabel || "View This Holiday →";
 
       const ctaWrap = document.createElement("div");
       ctaWrap.className = "poster-cta-wrap";
