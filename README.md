@@ -47,6 +47,7 @@ curl "http://127.0.0.1:4173/api/packages?destination=Singapore&type=city"
 | `assets/css/style.css` | Shared responsive design system |
 | `assets/js/main.js` | Navigation, planner, filters, dialog, validated forms (API-first, offline fallback) |
 | `assets/js/admin.js` | Admin dashboard data loading |
+| `assets/images/logo.webp`, `assets/favicon.png` | Brand logo used in every header/footer and as the site icon |
 | `assets/images/*.jpg` | Nine local, place-specific destination photos |
 | `server/index.js` | Static server + REST API + SQLite schema/seed (versioned catalogue seed) |
 | `data/holidays_factory.db` | SQLite database (auto-created) |
