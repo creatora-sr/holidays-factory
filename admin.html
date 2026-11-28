@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Admin | Holidays Factory</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/js/admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">&#9992;</span><span>Holidays<span class="brand-accent">Factory</span></span></a>
+      <span class="badge-admin">Demo admin</span>
+      <a class="btn btn-outline btn-sm" href="index.html" style="margin-left:auto">Back to site</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> / Admin</div>
+        <span class="eyebrow">SQLite-backed records</span>
+        <h1>Enquiries dashboard</h1>
+        <p>Live view of enquiries and newsletter sign-ups stored in <code>data/holidays_factory.db</code>.</p>
+      </div>
+    </section>
+
+    <div class="container" id="adminGate" style="padding:24px 0;max-width:560px">
+      <div class="quote-card">
+        <h2 style="font-size:1.4rem;margin-bottom:10px">Unlock the dashboard</h2>
+        <p style="color:var(--muted);margin-bottom:16px">Enquiry and subscriber data is private. Enter the admin token printed when <code>node server/index.js</code> started (or saved in <code>data/admin-token.txt</code>).</p>
+        <div class="field">
+          <label for="adminToken">Admin token</label>
+          <input type="password" id="adminToken" autocomplete="off" aria-describedby="adminGateError" />
+          <span class="field-error" id="adminGateError" aria-live="polite"></span>
+        </div>
+        <button class="btn btn-primary" id="unlockAdmin" type="button" style="margin-top:14px">Unlock dashboard</button>
+      </div>
+    </div>
+
+    <div id="adminContent" hidden>
+    <section class="section">
+      <div class="container">
+        <div class="stat-strip" id="adminStats" aria-live="polite">
+          <div><strong>&mdash;</strong><span>Enquiries</span></div>
+          <div><strong>&mdash;</strong><span>Subscribers</span></div>
+          <div><strong>&mdash;</strong><span>Packages in DB</span></div>
+          <div><strong>&mdash;</strong><span>Destinations in DB</span></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin:26px 0 14px">
+          <button class="btn btn-primary btn-sm" id="refreshAdmin" type="button">Refresh data</button>
+        </div>
+        <p class="form-status error" id="adminError" role="status" style="display:none"></p>
+
+        <div class="admin-block">
+          <h2 style="font-size:1.6rem">Enquiries</h2>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Destination</th><th>Travelers</th><th>Message</th><th>Received</th></tr></thead>
+              <tbody id="enquiryRows"><tr><td colspan="7">Loading&hellip;</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-block">
+          <h2 style="font-size:1.6rem">Newsletter subscribers</h2>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>ID</th><th>Email</th><th>Subscribed</th></tr></thead>
+              <tbody id="subscriberRows"><tr><td colspan="3">Loading&hellip;</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><div class="footer-bottom"><span>&copy; <span id="year">2026</span> Holidays Factory. Demo admin.</span><span>Source of truth: SQLite</span></div></div>
+  </footer>
+</body>
+</html>
