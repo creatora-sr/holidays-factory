@@ -9,7 +9,7 @@
 | Private reads | `GET /api/enquiries` and `GET /api/subscribers` were public | Require `X-Admin-Token`; unauthenticated requests get `401` |
 | Admin page | Open to anyone | Token gate in `admin.html`; token kept in `sessionStorage` only |
 | Admin token | Did not exist | Random 36-hex token generated per server start, printed to console and written to `data/admin-token.txt` (`0600`, gitignored). `ADMIN_TOKEN` env overrides it |
-| Static files | Any file under the project root could be downloaded (including `data/*.db`, `server/index.js`, `docs/`) | Strict allowlist: five public pages, `admin.html`, `favicon.ico` and `assets/{css,js,svg,png,jpg,jpeg,webp,ico}` only. Everything else returns `404` |
+| Static files | Any file under the project root could be downloaded (including `data/*.db`, `server/index.js`, `docs/`) | Strict allowlist: five public pages, `admin.html`, `favicon.ico` and `assets/{css,js,svg,png,jpg,jpeg,webp,ico,ttf,woff,woff2}` only. Everything else returns `404` |
 | CORS | `Access-Control-Allow-Origin: *` | Restricted to same-origin/localhost origins; no wildcard |
 | Write abuse | No limit | 10 POST requests per 10 minutes per IP for enquiries/subscribers, otherwise `429` |
 | Body handling | Oversized body destroyed the socket | Capped at 1 MB with a clean `413`; no socket teardown |

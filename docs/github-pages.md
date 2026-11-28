@@ -5,7 +5,7 @@
 GitHub Pages serves the **static front end only**:
 
 - `index.html`, `destinations.html`, `packages.html`, `about.html`, `contact.html`
-- `assets/css/style.css`, `assets/js/main.js`, all nine local photos, favicon
+- `assets/css/style.css`, `assets/js/main.js`, all nine local photos, logo/favicon and the bundled Harlow Solid Italic font
 
 It does **not** run `server/index.js`, so `/api/*` is not available on a Pages URL.
 

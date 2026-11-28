@@ -119,7 +119,8 @@ const mime = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon"
+  ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon",
+  ".ttf": "font/ttf", ".woff": "font/woff", ".woff2": "font/woff2"
 };
 const securityHeaders = {
   "X-Content-Type-Options": "nosniff",
@@ -139,7 +140,7 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const publicPages = new Set(["index.html", "destinations.html", "packages.html", "about.html", "contact.html", "admin.html", "favicon.ico"]);
-const publicAssetExt = new Set([".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico"]);
+const publicAssetExt = new Set([".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".ttf", ".woff", ".woff2"]);
 const rateBuckets = new Map();
 
 function setRequestContext(req, res) {
