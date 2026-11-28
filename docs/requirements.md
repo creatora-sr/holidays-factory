@@ -82,7 +82,7 @@ Exactly nine client-approved destinations with local place-specific photos, desc
 ## 7. Content and design requirements
 
 - Brand palette: navy `#0b1f3a`, teal `#0f7c86`, coral `#f26b4e`, cream `#fdf9f3`.
-- Typography: Georgia serif headings, system sans body text.
+- Typography: "Harlow Solid Italic" serif headings, system sans body text.
 - Currency formatting: Indian rupee `₹` with lakh-style grouping (demo data).
 - All copy in English, plain and specific; no lorem ipsum.
 - Prices/contact details are demo placeholders clearly documented as such.

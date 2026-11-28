@@ -4,6 +4,9 @@ data/*.db-shm
 data/*.db-wal
 data/admin-token.txt
 
+# Original uploaded logo source (optimised copies live in assets/)
+logo.png
+
 # Browser automation scratch output
 .playwright-cli/
 
