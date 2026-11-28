@@ -86,9 +86,23 @@
           <button type="button" class="chip" data-type="heritage">Culture</button>
         </div>
 
+        <div class="travel-route" id="routeMap" data-mode="all">
+          <span class="route-origin">📍 New Delhi</span>
+          <div class="route-track" id="routeTrack" aria-hidden="true">
+            <svg class="route-svg" viewBox="0 0 600 60" preserveAspectRatio="none" focusable="false">
+              <path id="routePathBus" class="route-path route-path-bus" d="M0 44 C 90 44 120 22 210 25 S 340 50 420 41 S 520 25 600 35" />
+              <path id="routePathFlight" class="route-path route-path-flight" d="M0 50 C 105 50 130 12 280 12 C 430 12 455 50 600 50" />
+              <path id="routeTrailFlight" class="route-trail" d="M0 50 C 105 50 130 12 280 12 C 430 12 455 50 600 50" />
+            </svg>
+            <span class="route-vehicle" id="routeVehicle"></span>
+          </div>
+          <span class="route-destination" id="routeDestination">Select a destination</span>
+        </div>
+
         <div class="filter-summary">
           <strong id="packageCount" aria-live="polite">9 holidays found</strong>
           <span id="plannerNote">Prices are per person on twin sharing</span>
+          <span class="travel-mode" id="travelMode" data-mode="all" role="status" aria-live="polite">Choose a destination for travel mode</span>
         </div>
 
         <div class="grid-3" id="packageGrid">

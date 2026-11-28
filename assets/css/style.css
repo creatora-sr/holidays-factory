@@ -189,6 +189,33 @@ p { margin: 0 0 16px; }
 /* ---------- Filters ---------- */
 .filter-bar { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 18px; align-items: end; box-shadow: 0 8px 28px rgba(11,31,58,.06); margin-bottom: 28px; }
 .filter-summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; color: var(--muted); font-size: .9rem; }
+.travel-mode-hint { display: block; margin-top: 12px; color: var(--muted); font-size: .82rem; font-weight: 700; }
+.travel-mode-hint[data-mode="bus"] { color: #8a5a19; }
+.travel-mode-hint[data-mode="flight"] { color: #194c80; }
+.travel-mode { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #e7f4f4; color: var(--teal-dark); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.travel-mode[data-mode="bus"] { background: #fff4e2; color: #8a5a19; }
+.travel-mode[data-mode="flight"] { background: #e7f0fb; color: #194c80; }
+.travel-tag { padding: 3px 9px; border-radius: 999px; background: #fff4e2; color: #8a5a19; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.travel-tag[data-mode="flight"] { background: #e7f0fb; color: #194c80; }
+.mode-icon { display: inline-block; }
+
+/* Route: the vehicle follows the SVG curve smoothly (no jump) */
+.travel-route { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--cream); font-size: .82rem; font-weight: 700; color: var(--navy); }
+.route-origin, .route-destination { flex: 0 1 auto; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.route-origin { color: var(--muted); }
+.route-destination { text-align: right; }
+.route-track { position: relative; flex: 1 1 auto; min-width: 80px; height: 48px; }
+.route-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.route-path { fill: none; stroke-width: 2; stroke-dasharray: 6 7; stroke-linecap: round; opacity: .85; }
+.route-path-bus { stroke: #d9a441; }
+.route-path-flight { stroke: #7fb2e8; }
+.route-trail { fill: none; stroke: #194c80; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+.travel-route[data-mode="bus"] .route-path-flight,
+.travel-route[data-mode="bus"] .route-trail { opacity: 0; }
+.travel-route[data-mode="flight"] .route-path-bus { opacity: 0; }
+.travel-route[data-mode="flight"] .route-trail { opacity: .55; }
+.route-vehicle { position: absolute; left: 0; top: 0; font-size: 26px; line-height: 1; opacity: 0; transform: translate(-50%, -50%); transition: opacity .2s ease; filter: drop-shadow(0 3px 4px rgba(11, 31, 58, .22)); }
+.route-vehicle.moving { opacity: 1; }
 .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 15px; font-size: .82rem; font-weight: 700; color: var(--navy); }
 .chip:hover, .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
@@ -571,6 +598,8 @@ body { animation: pageFadeIn .7s ease both; }
   .poster-overlay { padding: 12px; }
   .poster-card { border-radius: 14px; }
   .poster-image { max-height: calc(100vh - 24px); }
+  .filter-summary { flex-wrap: wrap; gap: 8px; }
+  .travel-mode { white-space: normal; }
 }
 
 @media (prefers-reduced-motion: reduce) {

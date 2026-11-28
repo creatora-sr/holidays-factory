@@ -69,6 +69,128 @@
     localStorage.setItem(key, JSON.stringify(records));
   }
 
+  /* ---------- Travel mode: India = Bus, overseas = Flight ---------- */
+  const DOMESTIC_DESTINATIONS = ["Manali & Kasol", "Dharamshala & McLeodGanj", "Shimla", "Jibi Tungnath", "Kashmir"];
+
+  function travelModeFor(destination) {
+    if (!destination || destination === "all") return "all";
+    return DOMESTIC_DESTINATIONS.indexOf(destination) !== -1 ? "bus" : "flight";
+  }
+
+  function travelModeFromSelect(select) {
+    if (!select) return "all";
+    const option = select.options[select.selectedIndex];
+    if (!option || !option.value || option.value === "all") return "all";
+    const group = option.parentElement ? option.parentElement.label : "";
+    if (group === "Domestic") return "bus";
+    if (group === "International") return "flight";
+    return travelModeFor(option.value);
+  }
+
+  function travelModeMarkup(mode) {
+    if (mode === "bus") return '<span class="mode-icon" aria-hidden="true">🚌</span> Bus · Road trip within India';
+    if (mode === "flight") return '<span class="mode-icon" aria-hidden="true">✈️</span> Flight · International holiday';
+    return "Pick a destination to see the best way to get there.";
+  }
+
+  /* Drive/fly the vehicle along the curved SVG route, slowly and smoothly. */
+  function initTravelRoute(select) {
+    const map = $("#routeMap");
+    const track = $("#routeTrack");
+    const vehicle = $("#routeVehicle");
+    const destination = $("#routeDestination");
+    const trail = $("#routeTrailFlight");
+    if (!select || !map || !track || !vehicle || !destination) return;
+
+    let route = null;
+    let routeLength = 0;
+    let trailLength = 0;
+    let frame = 0;
+    let resetTimer = 0;
+    let startedAt = 0;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function placeAt(progress) {
+      if (!route || typeof route.getPointAtLength !== "function") return;
+      const distance = routeLength * progress;
+      const point = route.getPointAtLength(distance);
+      const before = route.getPointAtLength(Math.max(0, distance - 2));
+      const after = route.getPointAtLength(Math.min(routeLength, distance + 2));
+      const box = track.getBoundingClientRect();
+      if (!box.width) return;
+      const x = (point.x / 600) * box.width;
+      const y = (point.y / 60) * box.height;
+      let angle = (Math.atan2(after.y - before.y, after.x - before.x) * 180) / Math.PI;
+      if (map.dataset.mode === "bus") angle *= 0.25; // buses stay mostly upright
+      vehicle.style.left = x.toFixed(1) + "px";
+      vehicle.style.top = y.toFixed(1) + "px";
+      vehicle.style.transform = "translate(-50%, -50%) rotate(" + angle.toFixed(1) + "deg)";
+      if (trail && trailLength && map.dataset.mode === "flight") {
+        trail.style.strokeDashoffset = (trailLength * (1 - progress)).toFixed(1);
+      }
+    }
+
+    function step(timestamp) {
+      if (!startedAt) startedAt = timestamp;
+      const duration = map.dataset.mode === "bus" ? 3000 : 4200;
+      const progress = Math.min((timestamp - startedAt) / duration, 1);
+      const eased = 0.5 - 0.5 * Math.cos(Math.PI * progress); // gentle take-off and landing
+      placeAt(eased);
+      if (progress < 1) frame = requestAnimationFrame(step);
+    }
+
+    const update = () => {
+      const option = select.options[select.selectedIndex];
+      const mode = travelModeFromSelect(select);
+      cancelAnimationFrame(frame);
+      clearTimeout(resetTimer);
+      vehicle.classList.remove("moving"); // fade out, then restart from the runway
+      map.dataset.mode = mode;
+      destination.textContent = option && option.value && option.value !== "all"
+        ? option.textContent.trim()
+        : "Select a destination";
+      if (mode === "all") {
+        route = null;
+        vehicle.textContent = "";
+        return;
+      }
+      route = $(mode === "bus" ? "#routePathBus" : "#routePathFlight");
+      if (!route || typeof route.getPointAtLength !== "function") return;
+      routeLength = route.getTotalLength();
+      if (trail && trail.getTotalLength) {
+        trailLength = trail.getTotalLength();
+        trail.style.strokeDasharray = trailLength;
+        trail.style.strokeDashoffset = trailLength;
+      }
+      const begin = () => {
+        vehicle.textContent = mode === "bus" ? "🚌" : "✈️";
+        placeAt(0);
+        vehicle.classList.add("moving");
+        startedAt = 0;
+        if (reduced) placeAt(1);
+        else frame = requestAnimationFrame(step);
+      };
+      if (reduced) begin();
+      else resetTimer = setTimeout(begin, 180);
+    };
+    select.addEventListener("change", update);
+    window.addEventListener("resize", () => placeAt(1));
+    update();
+  }
+
+  const quickDestination = $("#quickDestination");
+  const travelModeHint = $("#travelModeHint");
+  if (quickDestination && travelModeHint) {
+    const updateTravelModeHint = () => {
+      const mode = travelModeFromSelect(quickDestination);
+      travelModeHint.dataset.mode = mode;
+      travelModeHint.innerHTML = travelModeMarkup(mode);
+    };
+    quickDestination.addEventListener("change", updateTravelModeHint);
+    updateTravelModeHint();
+    initTravelRoute(quickDestination);
+  }
+
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function setFieldError(input, message) {
@@ -105,7 +227,22 @@
     const budgetFilter = $("#filterBudget");
     const countLabel = $("#packageCount");
     const emptyState = $("#noPackages");
+    const travelMode = $("#travelMode");
     let activeType = "all";
+
+    // Show the recommended travel mode on each result card.
+    cards.forEach((card) => {
+      if (card.querySelector(".travel-tag")) return;
+      const tag = document.createElement("span");
+      const mode = travelModeFor(card.dataset.destination || "");
+      tag.className = "travel-tag";
+      tag.dataset.mode = mode;
+      tag.innerHTML = mode === "bus"
+        ? '<span class="mode-icon" aria-hidden="true">🚌</span> Bus'
+        : '<span class="mode-icon" aria-hidden="true">✈️</span> Flight';
+      const meta = $(".meta", card);
+      if (meta) meta.appendChild(tag);
+    });
 
     function applyFilters() {
       const destination = destinationFilter ? destinationFilter.value : "all";
@@ -137,6 +274,13 @@
 
       if (countLabel) countLabel.textContent = visible + (visible === 1 ? " holiday" : " holidays") + " found";
       if (emptyState) emptyState.classList.toggle("visible", visible === 0);
+      if (travelMode) {
+        const mode = travelModeFromSelect(destinationFilter);
+        travelMode.dataset.mode = mode;
+        travelMode.innerHTML = mode === "all"
+          ? '<span class="mode-icon" aria-hidden="true">🚌</span> India by bus · <span class="mode-icon" aria-hidden="true">✈️</span> overseas by flight'
+          : travelModeMarkup(mode);
+      }
     }
 
     [destinationFilter, durationFilter, budgetFilter].forEach((control) => {
@@ -173,6 +317,7 @@
       const monthNote = $("#plannerNote");
       if (monthNote) monthNote.textContent = "Trip month: " + params.get("month") + " · Travelers: " + (params.get("travelers") || "2");
     }
+    initTravelRoute(destinationFilter);
     applyFilters();
 
     /* ---------- Package detail dialog ---------- */
