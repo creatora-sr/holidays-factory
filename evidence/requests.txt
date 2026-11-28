@@ -1,0 +1,6 @@
+﻿### Result
+1. [GET] http://127.0.0.1:4173/contact.html => [200] OK
+2. [GET] http://127.0.0.1:4173/assets/css/style.css => [200] OK
+3. [GET] http://127.0.0.1:4173/assets/js/main.js => [200] OK
+4. [GET] http://127.0.0.1:4173/assets/favicon.svg => [200] OK
+5. [POST] http://127.0.0.1:4173/api/enquiries => [201] Created

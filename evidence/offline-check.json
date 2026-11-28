@@ -1,0 +1,12 @@
+{
+  "check": "TC-32 / FR-21 offline fallback",
+  "method": "playwright-cli route \"http://127.0.0.1:4173/api/**\" --status=503, then submit newsletter form",
+  "at": "2026-11-28T09:58:34.388Z",
+  "observed": {
+    "localStorageKey": "hf_subscribers",
+    "record": { "email": "offline@example.com", "createdAt": "2026-11-28T09:58:34.388Z" },
+    "toast": "Saved on this device (offline mode)."
+  },
+  "routeRemovedAfterCheck": true,
+  "pass": true
+}
