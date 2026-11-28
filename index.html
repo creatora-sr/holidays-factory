@@ -32,6 +32,19 @@
   <main id="main">
     <!-- Hero -->
     <section class="hero">
+      <div class="hero-slideshow" aria-hidden="true">
+        <img class="hero-slide active" src="assets/images/singapore.jpg" alt="Marina Bay Sands skyline, Singapore" data-caption="Singapore" loading="eager" />
+        <img class="hero-slide" src="assets/images/malaysia.jpg" alt="Petronas Twin Towers, Malaysia" data-caption="Malaysia" loading="lazy" />
+        <img class="hero-slide" src="assets/images/dubai.jpg" alt="Burj Khalifa, Dubai" data-caption="Dubai" loading="lazy" />
+        <img class="hero-slide" src="assets/images/thailand.jpg" alt="Wat Arun, Thailand" data-caption="Thailand" loading="lazy" />
+        <img class="hero-slide" src="assets/images/manali-kasol.jpg" alt="Manali valley, Himachal Pradesh" data-caption="Manali" loading="lazy" />
+        <img class="hero-slide" src="assets/images/dharamshala.jpg" alt="Namgyal Monastery, Dharamshala" data-caption="Dharamshala" loading="lazy" />
+        <img class="hero-slide" src="assets/images/shimla.jpg" alt="Shimla hills" data-caption="Shimla" loading="lazy" />
+        <img class="hero-slide" src="assets/images/tungnath.jpg" alt="Tungnath temple, Himalayas" data-caption="Tungnath" loading="lazy" />
+        <img class="hero-slide" src="assets/images/kashmir.jpg" alt="Dal Lake, Kashmir" data-caption="Kashmir" loading="lazy" />
+      </div>
+      <div class="hero-slide-caption" aria-hidden="true">Singapore</div>
+      <div class="hero-overlay" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div>
           <span class="eyebrow">Travel made beautifully simple</span>
@@ -46,32 +59,6 @@
             <div><strong>48</strong><span>curated itineraries</span></div>
             <div><strong>4.9/5</strong><span>average rating</span></div>
           </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 520 470" xmlns="http://www.w3.org/2000/svg" role="img">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ffd7a8" /><stop offset="55%" stop-color="#f39b8a" /><stop offset="100%" stop-color="#6fb7bd" />
-              </linearGradient>
-              <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#2e8c9a" /><stop offset="100%" stop-color="#0b3550" />
-              </linearGradient>
-              <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#1c6b72" /><stop offset="100%" stop-color="#0e3547" />
-              </linearGradient>
-            </defs>
-            <rect width="520" height="470" fill="url(#sky)" />
-            <circle cx="382" cy="118" r="56" fill="#fff3d1" opacity=".95" />
-            <path d="M0 300 110 165 190 255 270 120 390 285 520 175 520 470 0 470Z" fill="url(#hill)" opacity=".65" />
-            <path d="M0 335 95 250 175 320 280 205 375 330 470 245 520 300 520 470 0 470Z" fill="#0e4458" opacity=".9" />
-            <rect y="345" width="520" height="125" fill="url(#sea)" />
-            <path d="M0 370c60 12 90-12 150 0s100 12 160 0 120-10 210 2" stroke="#b8e6e4" stroke-width="3" fill="none" opacity=".55" />
-            <path d="M20 405c70 12 120-10 190 2s130 10 290-4" stroke="#b8e6e4" stroke-width="2" fill="none" opacity=".35" />
-            <path d="M300 350l52-4-12 30h-32z" fill="#f7f2e8" /><path d="M326 346v-46l34 42z" fill="#f26b4e" /><path d="M324 300l-30 42h30z" fill="#fff8ee" />
-            <path d="M60 350c4-42 14-70 28-92 6 30 5 62 2 92z" fill="#1a5f54" />
-            <path d="M88 258c-26 2-42 18-48 42 20-12 36-16 50-14 12-14 26-18 44-16-10-16-26-14-46-12z" fill="#2c8a6f" />
-            <circle cx="450" cy="70" r="5" fill="#fff" opacity=".8" /><circle cx="130" cy="80" r="4" fill="#fff" opacity=".7" /><circle cx="240" cy="55" r="3" fill="#fff" opacity=".6" />
-          </svg>
           <div class="hero-badge"><strong>9 days</strong>Singapore &amp; Malaysia</div>
         </div>
       </div>
@@ -209,6 +196,18 @@
           </article>
         </div>
         <div class="section-cta"><a class="btn btn-primary" href="packages.html">See all 9 packages &rarr;</a></div>
+      </div>
+    </section>
+
+    <!-- Flight game entry -->
+    <section class="section" id="flightGame">
+      <div class="container game-cta">
+        <div>
+          <span class="eyebrow">Free mini-game</span>
+          <h2>Take off in your own flight</h2>
+          <p>Pilot a plane from New Delhi to Dubai, London, Singapore, Bangkok, Kuala Lumpur or Tokyo — take off, cruise and land, then watch the flight get logged.</p>
+        </div>
+        <a class="btn btn-primary" href="game.html">Play Flight Log &rarr;</a>
       </div>
     </section>
 
