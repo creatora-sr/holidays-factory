@@ -33,6 +33,8 @@
 13. **10:28–10:31** — Security pass before GitHub publication: token-gated private reads, token gate in `admin.html`, static allowlist, same-origin CORS, POST rate limit, clean `413` handling, strict validation and security headers/CSP. Added `docs/security.md`, `docs/github-pages.md`, `.gitignore` and `.nojekyll`.
 14. **10:30** — `node tests/api-smoke.js`: 12/12 passed, including admin token gate (`401` → `200`) and private-file blocking (`/data/*.db`, `/server/index.js` → `404`).
 15. **10:31–10:32** — Set the admin token in browser sessionStorage; re-ran `tests/smoke.js` 41/41, fallback 9/9 images, a11y passed, screenshots refreshed with the unlocked admin dashboard; console clean.
+16. **10:48–10:50** — Client supplied `logo.png`. Generated optimised `assets/images/logo.webp` (92 KB) and `assets/favicon.png` (9.7 KB); replaced the text/emoji brand in every page header and footer (including admin) and switched all favicon links to the new PNG. Re-ran smoke 41/41, a11y passed, refreshed all 14 screenshots; console clean. Original 2.6 MB source is kept locally but gitignored.
+17. **10:52–10:54** — Client requested **Harlow Solid Italic** as the theme font. Bundled the installed `HARLOWSI.TTF` as `assets/fonts/harlow-solid-italic.ttf`, added `@font-face`, and applied it to all headings plus prices/stats. Server allowlist now serves font files. Verified `document.fonts` reports the family as `loaded`; smoke 41/41, a11y passed, screenshots refreshed, console clean.
 
 ## Notable observations
 
