@@ -1,0 +1,13 @@
+# Local database state and generated credentials
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/admin-token.txt
+
+# Browser automation scratch output
+.playwright-cli/
+
+# Runtime artefacts
+node_modules/
+*.log
+.DS_Store
