@@ -323,7 +323,333 @@
     });
   }
 
+  /* ---------- Hero slideshow (auto-rotate iconic places) ---------- */
+  const heroSlides = $$(".hero-slide");
+  const heroCaption = $(".hero-slide-caption");
+  if (heroSlides.length > 1) {
+    let current = 0;
+    setInterval(() => {
+      heroSlides[current].classList.remove("active");
+      current = (current + 1) % heroSlides.length;
+      heroSlides[current].classList.add("active");
+      if (heroCaption) heroCaption.textContent = heroSlides[current].dataset.caption || "";
+    }, 4000);
+  }
+
   /* ---------- Footer year ---------- */
   const year = $("#year");
   if (year) year.textContent = String(new Date().getFullYear());
+
+  /* ---------- Opening poster / advertisement ---------- */
+  /* Drop the poster image at assets/images/poster.jpg (png/webp/jpeg also work),
+     or set window.HF_POSTER = { src, alt, href, label } before this script runs.
+     Shows once per browser session; use ?poster=1 to force and ?poster=0 to skip. */
+  function initOpeningPoster() {
+    const config = window.HF_POSTER || {};
+    const sources = config.src
+      ? [config.src]
+      : [
+          "assets/images/poster.jpg",
+          "assets/images/poster.jpeg",
+          "assets/images/poster.png",
+          "assets/images/poster.webp"
+        ];
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("poster");
+    if (mode === "0" || mode === "off") return;
+
+    const seenKey = "hf_poster_seen";
+    let alreadySeen = false;
+    try {
+      alreadySeen = sessionStorage.getItem(seenKey) === "1";
+    } catch (error) {
+      alreadySeen = false;
+    }
+    const forced = mode === "1";
+    if (!forced && (alreadySeen || navigator.webdriver === true)) return;
+
+    function showPoster(source) {
+      const overlay = document.createElement("div");
+      overlay.className = "poster-overlay";
+      overlay.id = "openingPoster";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", config.label || "Holidays Factory advertisement");
+
+      const card = document.createElement("div");
+      card.className = "poster-card";
+
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "poster-close";
+      closeButton.setAttribute("aria-label", "Close advertisement");
+      closeButton.innerHTML = "&times;";
+
+      const image = document.createElement("img");
+      image.className = "poster-image";
+      image.src = source;
+      image.alt = config.alt || "Holidays Factory travel advertisement";
+      image.decoding = "async";      card.appendChild(closeButton);
+      if (config.href) {
+        const link = document.createElement("a");
+        link.className = "poster-link";
+        link.href = config.href;
+        link.setAttribute("aria-label", config.alt || "View the advertised offer");
+        link.appendChild(image);
+        card.appendChild(link);
+      } else {
+        card.appendChild(image);
+      }
+
+      const cta = document.createElement("a");
+      cta.className = "btn btn-primary poster-cta";
+      cta.href = config.href || "packages.html";
+      cta.setAttribute("aria-label", config.cta || "View the advertised holiday package");
+      cta.textContent = config.ctaLabel || "View This Holiday &rarr;";
+
+      const ctaWrap = document.createElement("div");
+      ctaWrap.className = "poster-cta-wrap";
+      ctaWrap.appendChild(cta);
+      card.appendChild(ctaWrap);
+
+      overlay.appendChild(card);
+      // Mounted on <html> so the body's page-fade transform cannot become
+      // the containing block for this fixed overlay.
+      document.documentElement.appendChild(overlay);
+
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      try {
+        sessionStorage.setItem(seenKey, "1");
+      } catch (error) {
+        /* private mode: just show it again next time */
+      }
+
+      let closed = false;
+      function closePoster() {
+        if (closed) return;
+        closed = true;
+        overlay.classList.remove("open");
+        document.body.style.overflow = previousOverflow;
+        document.removeEventListener("keydown", onKeyDown);
+        setTimeout(() => overlay.remove(), 320);
+      }
+      function onKeyDown(event) {
+        if (event.key === "Escape") {
+          closePoster();
+          return;
+        }
+        if (event.key !== "Tab") return;
+        const focusables = $$("button, a[href]", overlay);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      closeButton.addEventListener("click", closePoster);
+      overlay.addEventListener("click", (event) => {
+        if (event.target === overlay) closePoster();
+      });
+      document.addEventListener("keydown", onKeyDown);
+
+      requestAnimationFrame(() => {
+        overlay.classList.add("open");
+        closeButton.focus({ preventScroll: true });
+      });
+    }
+
+    let index = 0;
+    const probe = new Image();
+    probe.onload = () => showPoster(probe.src);
+    probe.onerror = () => {
+      index += 1;
+      if (index < sources.length) probe.src = sources[index];
+    };
+    probe.src = sources[index];
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initOpeningPoster);
+  } else {
+    initOpeningPoster();
+  }
+
+  /* ---------- Animated overseas backgrounds ---------- */
+  function initBackgroundAnimations() {
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    document.querySelectorAll(".hero").forEach((hero) => {
+      if (hero.querySelector(".hero-anim")) return;
+      const layer = document.createElement("div");
+      layer.className = "hero-anim";
+      layer.setAttribute("aria-hidden", "true");
+
+      // clouds
+      for (let i = 0; i < 5; i++) {
+        const cloud = document.createElement("div");
+        cloud.className = "cloud cloud-" + (i % 3);
+        cloud.style.top = (8 + i * 11) + "%";
+        cloud.style.left = (-25 + i * 22) + "%";
+        cloud.style.width = (110 + i * 55) + "px";
+        cloud.style.animationDelay = (i * 7) + "s";
+        cloud.style.setProperty("--cloud-dur", (40 + i * 6) + "s");
+        layer.appendChild(cloud);
+      }
+
+      // stars
+      for (let i = 0; i < 42; i++) {
+        const star = document.createElement("div");
+        star.className = "star";
+        star.style.top = (Math.random() * 86) + "%";
+        star.style.left = (Math.random() * 100) + "%";
+        star.style.animationDelay = (Math.random() * 3).toFixed(2) + "s";
+        star.style.opacity = (0.25 + Math.random() * 0.7).toFixed(2);
+        layer.appendChild(star);
+      }
+
+      // airplane with contrail
+      const trail = document.createElement("div");
+      trail.className = "plane-trail";
+      layer.appendChild(trail);
+
+      const plane = document.createElement("div");
+      plane.className = "plane";
+      plane.innerHTML = '<svg viewBox="0 0 128 64" aria-hidden="true" focusable="false"><defs><linearGradient id="planeGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient></defs><path d="M4 34 L108 18 L100 34 L108 50 Z" fill="url(#planeGrad)" stroke="rgba(11,31,58,.18)" stroke-width="1"/><path d="M46 34 L62 6 L70 6 L58 34 Z" fill="url(#planeGrad)" opacity=".92"/><path d="M46 34 L62 62 L70 62 L58 34 Z" fill="url(#planeGrad)" opacity=".92"/><circle cx="86" cy="30" r="3" fill="rgba(11,31,58,.35)"/><circle cx="78" cy="32" r="2.4" fill="rgba(11,31,58,.28)"/><circle cx="70" cy="34" r="2" fill="rgba(11,31,58,.22)"/></svg>';
+      layer.appendChild(plane);
+
+      // floating globe
+      const globe = document.createElement("div");
+      globe.className = "globe";
+      globe.textContent = "\uD83C\uDF0D";
+      layer.appendChild(globe);
+
+      // wave
+      const wave = document.createElement("div");
+      wave.className = "wave";
+      layer.appendChild(wave);
+
+      hero.insertBefore(layer, hero.firstChild);
+    });
+
+    document.querySelectorAll(".page-banner").forEach((banner) => {
+      if (banner.querySelector(".banner-anim")) return;
+      const layer = document.createElement("div");
+      layer.className = "banner-anim";
+      layer.setAttribute("aria-hidden", "true");
+
+      for (let i = 0; i < 3; i++) {
+        const cloud = document.createElement("div");
+        cloud.className = "cloud cloud-" + (i % 3);
+        cloud.style.top = (18 + i * 22) + "%";
+        cloud.style.left = (-12 + i * 34) + "%";
+        cloud.style.width = (90 + i * 40) + "px";
+        cloud.style.animationDelay = (i * 8) + "s";
+        cloud.style.setProperty("--cloud-dur", (44 + i * 5) + "s");
+        layer.appendChild(cloud);
+      }
+
+      for (let i = 0; i < 28; i++) {
+        const spark = document.createElement("div");
+        spark.className = "spark";
+        spark.style.top = (Math.random() * 100) + "%";
+        spark.style.left = (Math.random() * 100) + "%";
+        spark.style.animationDelay = (Math.random() * 4).toFixed(2) + "s";
+        layer.appendChild(spark);
+      }
+
+      banner.insertBefore(layer, banner.firstChild);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initBackgroundAnimations);
+  } else {
+    initBackgroundAnimations();
+  }
+
+  /* ---------- Professional site-wide motion ---------- */
+  function initProfessionalMotion() {
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.body.classList.add("js-enhanced");
+
+    // scroll-reveal targets
+    const revealSelectors = "section, .dest-card, .package-card, .feature-card, .quote-card, .info-card, .team-card, .stat-strip > div, .section-head";
+    const targets = Array.from(document.querySelectorAll(revealSelectors));
+    targets.forEach((el, index) => {
+      el.classList.add("reveal");
+      if (index % 3 === 1) el.classList.add("reveal-delay-1");
+      else if (index % 3 === 2) el.classList.add("reveal-delay-2");
+    });
+
+    if (!reduced && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+      targets.forEach((el) => io.observe(el));
+    } else {
+      targets.forEach((el) => el.classList.add("in-view"));
+    }
+
+    // back-to-top button
+    var backToTop = document.createElement("button");
+    backToTop.className = "back-to-top";
+    backToTop.type = "button";
+    backToTop.setAttribute("aria-label", "Back to top");
+    backToTop.textContent = "↑";
+    backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
+    document.body.appendChild(backToTop);
+
+    // header elevation on scroll
+    var header = document.getElementById("siteHeader");
+    const onScroll = () => {
+      if (header) header.classList.toggle("scrolled", window.scrollY > 16);
+      backToTop.classList.toggle("visible", window.scrollY > 420);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // animated counters for trust row (home)
+    const trustNumbers = document.querySelectorAll(".trust-row strong");
+    trustNumbers.forEach((el) => {
+      const raw = el.textContent.trim();
+      const match = raw.match(/^([\d,]+)(.*)$/);
+      if (!match) return;
+      const target = parseInt(match[1].replace(/,/g, ""), 10);
+      if (isNaN(target) || target === 0) return;
+      const suffix = match[2] || "";
+      if (reduced) return;
+      let start = null;
+      const duration = 1100;
+      const step = (ts) => {
+        if (start === null) start = ts;
+        const progress = Math.min((ts - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const value = Math.round(target * eased);
+        el.textContent = value.toLocaleString("en-IN") + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = raw;
+      };
+      // start after a short delay
+      setTimeout(() => requestAnimationFrame(step), 250);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initProfessionalMotion);
+  } else {
+    initProfessionalMotion();
+  }
 })();

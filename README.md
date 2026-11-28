@@ -18,6 +18,18 @@ On startup a random **admin token** is printed in the terminal and written to `d
 
 > `scripts/server.js` is kept as a tiny static-only fallback. Use `server/index.js` for the full experience (forms persist to the database).
 
+## Opening poster / advertisement
+
+Every public page shows an opening poster (splash advertisement) on the first visit of a browser session. Save the artwork as `assets/images/poster.jpg` — `poster.jpeg`, `poster.png` and `poster.webp` are also picked up automatically. Close it with the × button, `Esc`, or a click on the dark backdrop.
+
+- `?poster=1` forces the poster to show again (handy while swapping artwork).
+- `?poster=0` skips it.
+- The poster shows a call-to-action button (`"View This Holiday &rarr;"`) linking to `packages.html`; override with `window.HF_POSTER = { src, alt, href, cta, ctaLabel, label }`.
+- To use a different file, alt text or a click-through link, set `window.HF_POSTER` before `main.js` loads:
+  ```html
+  <script>window.HF_POSTER = { src: "assets/images/my-ad.jpg", alt: "Diwali offer", href: "packages.html" };</script>
+  ```
+
 ## REST API
 
 | Method | Endpoint | Purpose |
@@ -45,7 +57,7 @@ curl "http://127.0.0.1:4173/api/packages?destination=Singapore&type=city"
 | `index.html`, `destinations.html`, `packages.html`, `about.html`, `contact.html` | Public site |
 | `admin.html` | Live SQLite-backed enquiries/subscribers dashboard |
 | `assets/css/style.css` | Shared responsive design system |
-| `assets/js/main.js` | Navigation, planner, filters, dialog, validated forms (API-first, offline fallback) |
+| `assets/js/main.js` | Navigation, planner, filters, dialog, validated forms (API-first, offline fallback), opening poster |
 | `assets/js/admin.js` | Admin dashboard data loading |
 | `assets/images/logo.webp`, `assets/favicon.png` | Brand logo used in every header/footer and as the site icon |
 | `assets/fonts/harlow-solid-italic.ttf` | Bundled Harlow Solid Italic display font used for headings, prices and stats |
