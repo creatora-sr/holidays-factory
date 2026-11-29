@@ -770,3 +770,7 @@ body { animation: pageFadeIn .7s ease both; }
 .people-grid .person-card:nth-child(8n+6) { --card-bg:#fff9f1; --card-line:#f3e3c8; --field-bg:#fff0d9; --field-ink:#96651b; }
 .people-grid .person-card:nth-child(8n+7) { --card-bg:#f8f6ff; --card-line:#e3ddf6; --field-bg:#eee9fb; --field-ink:#5b48a6; }
 .people-grid .person-card:nth-child(8n+8) { --card-bg:#fff2f5; --card-line:#f6d9e0; --field-bg:#ffe4eb; --field-ink:#a33252; }
+
+/* Keep the field-title bar on its own row inside each people box. */
+.people-grid .person-card { flex-wrap: wrap; }
+.people-grid .person-info { flex: 1 1 260px; }
