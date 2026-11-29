@@ -40,23 +40,27 @@
     window.__hfToastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
   }
 
-  /* Backend first (SQLite via /api), localStorage only as an offline fallback. */
+  /* Backend first (SQLite via /api), optional form endpoint, then localStorage fallback. */
   const API_BASE = String(window.HF_API_BASE || "").replace(/\/$/, "");
+  const FORM_ENDPOINT = String(window.HF_FORM_ENDPOINT || "").trim();
   async function apiPost(endpoint, payload) {
-    if (window.location.protocol === "file:" && !API_BASE) throw new Error("API unavailable for file:// pages");
-    const response = await fetch(API_BASE + endpoint, {
+    if (window.location.protocol === "file:" && !API_BASE && !FORM_ENDPOINT) throw new Error("API unavailable for file:// pages");
+    const url = API_BASE ? (API_BASE + endpoint) : (FORM_ENDPOINT ? FORM_ENDPOINT : endpoint);
+    const body = !API_BASE && FORM_ENDPOINT ? { ...payload, _form: endpoint.replace("/api/", "") } : payload;
+    const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body)
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) {
+    const formEndpointOk = !API_BASE && FORM_ENDPOINT && response.ok;
+    if (!response.ok || (!data.ok && !formEndpointOk)) {
       const error = new Error((data.errors || []).join(", ") || data.error || "Request failed");
       error.status = response.status;
       error.apiError = true;
       throw error;
     }
-    return data;
+    return formEndpointOk ? { ...data, ok: true } : data;
   }
 
   function saveLocal(key, record) {

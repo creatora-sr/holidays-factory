@@ -1,5 +1,7 @@
 // Frontend runtime config.
-// Set HF_API_BASE to your deployed backend URL when the frontend is hosted separately
-// (for example GitHub Pages) and the API runs elsewhere.
-// Example: window.HF_API_BASE = "https://your-backend.example.com";
-window.HF_API_BASE = window.HF_API_BASE || "";
+// 1) Preferred: deploy the Node backend and point the frontend at it.
+window.HF_API_BASE = window.HF_API_BASE || ""; // e.g. "https://your-backend.example.com"
+
+// 2) Optional static-host fallback: Formspree/Getform-style endpoint that accepts JSON POST.
+// Use this only when you do not have the Node backend deployed. Admin dashboard will not work.
+window.HF_FORM_ENDPOINT = window.HF_FORM_ENDPOINT || ""; // e.g. "https://formspree.io/f/xxxxxxx"
