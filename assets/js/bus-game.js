@@ -102,6 +102,7 @@
     carTimer: 0, coinTimer: 0, nextStopZ: 0,
     banner: null, honkCd: 0, best: 0,
     warning: false,
+    stopRequest: false,
     camMode: 0,
     autoStop: null,     // { stop, t } — "Stop & Board" assist
     stopHint: null,     // nearest bus stop ahead (for the on-screen prompt)
@@ -845,7 +846,7 @@
   }
 
   function placeStop(s, z) {
-    s.position.set(sideX(8.6, 9.8), 0, z);
+    s.position.set(sideX(3.6, 4.6), 0, z);
     s.userData.boarded = false;
     s.userData.missed = false;
     s.userData.pax = randInt(4, 12);
@@ -1014,6 +1015,15 @@
       G.vx = lerp(G.vx, targetVx, Math.min(1, dt * 6));
       G.x = clamp(G.x + G.vx * dt, -5.4, 5.4);
 
+      // auto-steer toward the requested stop
+      if (G.stopRequest) {
+        const ts = pools.stops.find((s) => !s.userData.boarded && !s.userData.missed && (s.position.z - G.busZ) < 5 && (s.position.z - G.busZ) > -90);
+        if (ts && !keys.left && !keys.right) {
+          const targetX = clamp(ts.position.x, -4.5, 4.5);
+          G.x = lerp(G.x, targetX, Math.min(1, dt * 2.5));
+        }
+      }
+
       // speed — no gas/brake = auto cruise, BUT the bus automatically
       // crawls (max 38 km/h) when a bus stop is just ahead, so kids can
       // simply release the gas and the passengers hop on.
@@ -1028,6 +1038,16 @@
             return dz < 6 && dz > -70;
           });
           if (stopCrawl && G.kmh > 38) G.kmh = 38;
+        }
+        // "Stop & Board" assist: brake hard when requested and a stop is near
+        if (G.stopRequest) {
+          const targetStop = pools.stops.find((s) => !s.userData.boarded && !s.userData.missed && (s.position.z - G.busZ) < 5 && (s.position.z - G.busZ) > -90);
+          if (targetStop) {
+            G.kmh = Math.max(0, G.kmh - 90 * dt);
+            if (G.kmh < 2) G.kmh = 0;
+          } else {
+            G.stopRequest = false;
+          }
         }
       }
       G.kmh = clamp(G.kmh, 0, MAX_KMH);
@@ -1148,10 +1168,11 @@
         if (dz > 15) {
           placeStop(s, G.busZ - rand(380, 780));
         } else if (!s.userData.boarded && !s.userData.missed) {
-          const near = Math.abs(dz) < 8;
-          const onSide = Math.abs(G.x - s.position.x) < 4.6;
+          const near = Math.abs(dz) < 10;
+          const onSide = Math.abs(G.x - s.position.x) < 6.0;
           if (near && onSide && G.kmh < 45) {
             s.userData.boarded = true;
+            G.stopRequest = false;
             if (s.userData.people) s.userData.people.visible = false;
             G.pax += s.userData.pax;
             G.score += 100;
@@ -1435,6 +1456,7 @@
     }
     if (c === "KeyM" && !e.repeat) toggleMute();
   if (c === "KeyC" && !e.repeat && G.state === "playing") cycleCamera();
+  if (c === "KeyB" && !e.repeat && G.state === "playing") G.stopRequest = true;
     if (c === "Enter" && !e.repeat) {
       if (G.state === "menu" || G.state === "over") startGame();
       else if (G.state === "paused") resumeGame();
@@ -1506,6 +1528,7 @@
   if (ui.restart) ui.restart.addEventListener("click", startGame);
   if (ui.resume) ui.resume.addEventListener("click", resumeGame);
   if (ui.pauseBtn) ui.pauseBtn.addEventListener("click", pauseGame);
+  if (ui.stopBtn) ui.stopBtn.addEventListener("click", () => { G.stopRequest = true; });
   if (ui.camBtn) ui.camBtn.addEventListener("click", cycleCamera);
   if (ui.pauseMenu) ui.pauseMenu.addEventListener("click", toMenu);
   if (ui.overMenu) ui.overMenu.addEventListener("click", toMenu);
