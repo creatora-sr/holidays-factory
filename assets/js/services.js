@@ -81,9 +81,9 @@
       tagline: "Stays you will love coming back to",
       summary: "See the rooms, bathrooms, pool and dining before you book — we only pick stays we would stay in ourselves.",
       images: [
-        { src: "hotel-room-2.jpg", alt: "Comfortable hotel bedroom with a chandelier" },
-        { src: "hotel-exterior-1.jpg", alt: "Hotel exterior with palm trees" },
-        { src: "hotel-pool-2.jpg", alt: "Outdoor hotel swimming pool with loungers" },
+        { src: "hotel-room.jpg", alt: "Comfortable hotel bedroom with a chandelier" },
+        { src: "hotel-exterior.jpg", alt: "Hotel exterior with palm trees" },
+        { src: "hotel-pool.jpg", alt: "Outdoor hotel swimming pool with loungers" },
         { src: "hotel-bath-1.jpg", alt: "Modern hotel bathroom" },
         { src: "hotel-restaurant.jpg", alt: "Hotel restaurant buffet" },
         { src: "resort-lake.jpg", alt: "Lakeside resort at dusk" }
@@ -130,7 +130,7 @@
       images: [
         { src: "resort-night.jpg", alt: "Resort and pool lit up at night" },
         { src: "resort-cottage.jpg", alt: "Wooden mountain cottage in a resort" },
-        { src: "hotel-pool-1.jpg", alt: "Resort swimming pool beside the hotel" }
+        { src: "resort-lake.jpg", alt: "Resort swimming pool beside the hotel" }
       ],
       facilities: [
         "Curated day-by-day itineraries",
@@ -171,7 +171,7 @@
       summary: "Tickets, vouchers and itineraries together — so the answer is always one click away.",
       images: [
         { src: "skyline-singapore.jpg", alt: "Singapore skyline over Marina Bay" },
-        { src: "hotel-room-1.jpg", alt: "Hotel room with a city view" },
+        { src: "resort-interior.jpg", alt: "Hotel room with a city view" },
         { src: "car-terminal.jpg", alt: "Airport terminal pickup point" }
       ],
       facilities: [
