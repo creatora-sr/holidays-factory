@@ -111,6 +111,7 @@
   });
 
   const planeGroup = new THREE.Group();
+  planeGroup.scale.set(3, 3, 3);
   function pbox(w, h, l, color, x, y, z) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), new THREE.MeshLambertMaterial({ color: color }));
     m.position.set(x, y, z);

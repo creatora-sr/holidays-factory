@@ -388,11 +388,11 @@ dialog::backdrop { background: rgba(11,31,58,.6); backdrop-filter: blur(3px); }
 }
 
 @keyframes flyPlane {
-  0% { transform: translateX(0) translateY(0) rotate(6deg); opacity: 0; }
+  0% { transform: translateX(0) translateY(0) rotate(0deg); opacity: 0; }
   8% { opacity: .95; }
-  50% { transform: translateX(55vw) translateY(-18px) rotate(6deg); }
+  50% { transform: translateX(55vw) translateY(-18px) rotate(0deg); }
   92% { opacity: .95; }
-  100% { transform: translateX(118vw) translateY(8px) rotate(6deg); opacity: 0; }
+  100% { transform: translateX(118vw) translateY(8px) rotate(0deg); opacity: 0; }
 }
 
 /* floating globe */
