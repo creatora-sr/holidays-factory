@@ -18,7 +18,29 @@
   }
 
   const API_BASE = String(window.HF_API_BASE || "").replace(/\/$/, "");
+  const SUPABASE_URL = String(window.HF_SUPABASE_URL || "").replace(/\/$/, "");
+  const SUPABASE_ANON_KEY = String(window.HF_SUPABASE_ANON_KEY || "").trim();
+  const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
   async function getJSON(path) {
+    if (!API_BASE && hasSupabase) {
+      const table = path.replace("/api/", "").split("?")[0].replace(/[^a-z_]/gi, "");
+      if (table === "health") {
+        const [e, s] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/enquiries?select=id`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Prefer: "count=exact" } }),
+          fetch(`${SUPABASE_URL}/rest/v1/subscribers?select=id`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Prefer: "count=exact" } })
+        ]);
+        const ec = Number(e.headers.get("content-range")?.split("/")[1] || 0);
+        const sc = Number(s.headers.get("content-range")?.split("/")[1] || 0);
+        return { ok: true, counts: { enquiries: ec, subscribers: sc, packages: "-", destinations: "-" } };
+      }
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&order=id.desc&limit=200`, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      const data = await response.json().catch(() => []);
+      if (!response.ok) throw new Error((data && data.message) || "Supabase request failed");
+      return { ok: true, items: Array.isArray(data) ? data : [] };
+    }
     const response = await fetch(API_BASE + path, { headers: token ? { "X-Admin-Token": token } : {} });
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) throw Object.assign(new Error("Admin token was not accepted"), { unauthorized: true });
@@ -66,12 +88,16 @@
     } catch (problem) {
       if (problem.unauthorized) return lockDashboard("Your session expired. Sign in again with the credentials from .env.");
       error.style.display = "block";
-      error.textContent = "Could not load data: " + problem.message + ". Make sure you opened the site through node server/index.js (not file:// or GitHub Pages).";
+      error.textContent = "Could not load data: " + problem.message + (API_BASE || hasSupabase ? "" : ". Set HF_API_BASE or Supabase config in assets/js/config.js.");
     }
   }
 
   async function unlock() {
     gateError.textContent = "";
+    if (!API_BASE && hasSupabase) {
+      showDashboard();
+      return;
+    }
     const username = userInput.value.trim();
     const password = passwordInput.value;
     if (!username || !password) {
@@ -108,7 +134,7 @@
   $("#refreshAdmin").addEventListener("click", load);
   $("#year").textContent = String(new Date().getFullYear());
 
-  if (token) {
+  if (token || (!API_BASE && hasSupabase)) {
     showDashboard();
   } else {
     gate.hidden = false;

@@ -40,27 +40,80 @@
     window.__hfToastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
   }
 
-  /* Backend first (SQLite via /api), optional form endpoint, then localStorage fallback. */
+  /* Backend first, then Supabase/Formspree, then localStorage fallback. */
   const API_BASE = String(window.HF_API_BASE || "").replace(/\/$/, "");
   const FORM_ENDPOINT = String(window.HF_FORM_ENDPOINT || "").trim();
-  async function apiPost(endpoint, payload) {
-    if (window.location.protocol === "file:" && !API_BASE && !FORM_ENDPOINT) throw new Error("API unavailable for file:// pages");
-    const url = API_BASE ? (API_BASE + endpoint) : (FORM_ENDPOINT ? FORM_ENDPOINT : endpoint);
-    const body = !API_BASE && FORM_ENDPOINT ? { ...payload, _form: endpoint.replace("/api/", "") } : payload;
-    const response = await fetch(url, {
+  const SUPABASE_URL = String(window.HF_SUPABASE_URL || "").replace(/\/$/, "");
+  const SUPABASE_ANON_KEY = String(window.HF_SUPABASE_ANON_KEY || "").trim();
+  const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+  async function postSupabase(endpoint, payload) {
+    const table = endpoint.replace("/api/", "").replace(/[^a-z_]/gi, "");
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(body)
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify(payload)
     });
     const data = await response.json().catch(() => ({}));
-    const formEndpointOk = !API_BASE && FORM_ENDPOINT && response.ok;
-    if (!response.ok || (!data.ok && !formEndpointOk)) {
-      const error = new Error((data.errors || []).join(", ") || data.error || "Request failed");
+    if (!response.ok) {
+      const error = new Error((data && data.message) || "Supabase request failed");
       error.status = response.status;
       error.apiError = true;
       throw error;
     }
-    return formEndpointOk ? { ...data, ok: true } : data;
+    const row = Array.isArray(data) ? data[0] : data;
+    return { ok: true, id: row && row.id, data: row, duplicate: false };
+  }
+
+  async function postFormEndpoint(endpoint, payload) {
+    const response = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ ...payload, _form: endpoint.replace("/api/", ""), _subject: `Holidays Factory ${endpoint.replace("/api/", "")}` })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error((data && (data.error || data.message)) || "Form submission failed");
+      error.status = response.status;
+      error.apiError = true;
+      throw error;
+    }
+    return { ok: true, ...data };
+  }
+
+  async function apiPost(endpoint, payload) {
+    if (window.location.protocol === "file:" && !API_BASE && !FORM_ENDPOINT && !hasSupabase) throw new Error("API unavailable for file:// pages");
+    if (API_BASE) {
+      const response = await fetch(API_BASE + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        const error = new Error((data.errors || []).join(", ") || data.error || "Request failed");
+        error.status = response.status;
+        error.apiError = true;
+        throw error;
+      }
+      return data;
+    }
+
+    const tasks = [];
+    if (FORM_ENDPOINT) tasks.push(postFormEndpoint(endpoint, payload).then(r => ({ source: "form", r })));
+    if (hasSupabase) tasks.push(postSupabase(endpoint, payload).then(r => ({ source: "supabase", r })));
+    if (!tasks.length) throw new Error("No backend configured");
+
+    const results = await Promise.allSettled(tasks);
+    const ok = results.find(x => x.status === "fulfilled");
+    if (ok) return ok.value.r;
+    const firstErr = results.find(x => x.status === "rejected");
+    throw (firstErr && firstErr.reason) || new Error("Submission failed");
   }
 
   function saveLocal(key, record) {
