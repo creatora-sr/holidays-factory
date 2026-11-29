@@ -9,7 +9,7 @@ import database
 import services as services_module
 from admin import admin_items
 from forms import validate_enquiry, validate_subscriber
-from security import client_ip, is_admin
+from security import client_ip, is_admin, tokens_equal
 
 SendJson = Callable[[int, dict], None]
 ReadBody = Callable[[], dict]
@@ -24,7 +24,8 @@ def _number(params: dict[str, list[str]], key: str) -> float | None:
 
 def handle(handler: BaseHTTPRequestHandler, method: str, path: str, query_string: str,
            read_body: ReadBody, send_json: SendJson, admin_token: str,
-           limiter: Any) -> bool:
+           limiter: Any, admin_username: str = "admin",
+           admin_password: str = "") -> bool:
     """Handle one API request. Returns True when the path was an API route."""
     if not path.startswith("/api/"):
         return False
@@ -63,6 +64,19 @@ def handle(handler: BaseHTTPRequestHandler, method: str, path: str, query_string
     if path == "/api/services" and method == "GET":
         items = services_module.to_json_payload()
         send_json(200, {"ok": True, "count": len(items), "items": items})
+        return True
+
+    if path == "/api/admin/login" and method == "POST":
+        if limiter.is_limited(client_ip(handler)):
+            send_json(429, {"ok": False, "error": "Too many requests. Please try again in 10 minutes."})
+            return True
+        body = read_body()
+        username = str(body.get("username", ""))
+        password = str(body.get("password", ""))
+        if not tokens_equal(username, admin_username) or not tokens_equal(password, admin_password):
+            send_json(401, {"ok": False, "error": "Invalid username or password"})
+            return True
+        send_json(200, {"ok": True, "username": admin_username, "token": admin_token})
         return True
 
     if path == "/api/enquiries" and method == "POST":

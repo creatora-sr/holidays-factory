@@ -27,7 +27,7 @@ if (fs.existsSync(envPath)) {
 
 const dataDir = path.join(root, "data");
 const dbPath = path.join(dataDir, "holidays_factory.db");
-const port = Number(process.env.PORT || process.argv[2] || 4173);
+const port = Number(process.argv[2] || process.env.PORT || 4173);
 const MAX_BODY = 1024 * 1024;
 const RATE_LIMIT = 10;
 const RATE_WINDOW_MS = 10 * 60 * 1000;

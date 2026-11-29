@@ -78,7 +78,9 @@ playwright-cli fill "#enquiryEmail" "test@example.com"
 playwright-cli click '#enquiryForm button[type="submit"]'
 playwright-cli screenshot --filename=evidence/screenshots/contact-success.png
 playwright-cli goto http://127.0.0.1:4173/admin.html
-playwright-cli fill "#adminToken" $token
+$password = (Select-String -Path .env -Pattern '^ADMIN_PASSWORD=').Line.Split('=',2)[1]
+playwright-cli fill "#adminUser" "admin"             # ADMIN_USERNAME from .env
+playwright-cli fill "#adminPassword" $password       # ADMIN_PASSWORD from .env
 playwright-cli click "#unlockAdmin"                  # see the saved row in SQLite
 playwright-cli requests --static
 ```

@@ -123,7 +123,8 @@ class SiteHandler(BaseHTTPRequestHandler):
 
             try:
                 api.handle(self, method, path, parsed.query, read_body,
-                           self.send_json, ADMIN_TOKEN, LIMITER)
+                           self.send_json, ADMIN_TOKEN, LIMITER,
+                           ADMIN_USERNAME, ADMIN_PASSWORD or ADMIN_TOKEN)
             except ValueError as error:
                 message = str(error)
                 status = 413 if "too large" in message.lower() else 400

@@ -108,6 +108,30 @@ def main() -> None:
     status, data = request("/api/enquiries?limit=2", headers={"X-Admin-Token": token})
     record("admin:allowed", status == 200 and data.get("count", 0) >= 1, str(data)[:120])
 
+    # Username + password login from .env exchanges for the API token.
+    env_values: dict[str, str] = {}
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if env_path.exists():
+        for line in env_path.read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.strip().startswith("#"):
+                key, value = line.split("=", 1)
+                env_values[key.strip()] = value.strip()
+    username = env_values.get("ADMIN_USERNAME", "admin")
+    password = env_values.get("ADMIN_PASSWORD", "")
+    status, data = request("/api/admin/login", "POST",
+                           {"username": username, "password": password})
+    if limited(status):
+        skip("admin:login", "rate limited — restart the server")
+    else:
+        record("admin:login", status == 200 and data.get("ok") is True
+               and bool(data.get("token")), f"status={status}")
+    status, data = request("/api/admin/login", "POST",
+                           {"username": username, "password": "wrong-password"})
+    if limited(status):
+        skip("admin:login-wrong", "rate limited — restart the server")
+    else:
+        record("admin:login-wrong", status == 401, f"status={status}")
+
     status, _ = request("/assets/images/services/hotel-room.jpg")
     record("static:image", status == 200, f"status={status}")
 

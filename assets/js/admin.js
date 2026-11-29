@@ -1,12 +1,14 @@
 /* Demo admin dashboard — reads private data from the Holidays Factory REST API.
-   A per-run admin token is required; it is never stored in localStorage. */
+   Sign in with username + password from .env to receive the per-run API token;
+   the token is kept in sessionStorage only, never in localStorage. */
 (function () {
   "use strict";
   const $ = selector => document.querySelector(selector);
 
   const gate = $("#adminGate");
   const content = $("#adminContent");
-  const tokenInput = $("#adminToken");
+  const userInput = $("#adminUser");
+  const passwordInput = $("#adminPassword");
   const gateError = $("#adminGateError");
   const unlockButton = $("#unlockAdmin");
   let token = sessionStorage.getItem("hf_admin_token") || "";
@@ -61,32 +63,51 @@
         ? subscribers.items.map(row => `<tr><td>${row.id}</td><td>${escapeHTML(row.email)}</td><td>${escapeHTML(formatDate(row.created_at))}</td></tr>`).join("")
         : '<tr><td colspan="3">No subscribers yet.</td></tr>';
     } catch (problem) {
-      if (problem.unauthorized) return lockDashboard("That token was not accepted. Check data/admin-token.txt and try again.");
+      if (problem.unauthorized) return lockDashboard("Your session expired. Sign in again with the credentials from .env.");
       error.style.display = "block";
       error.textContent = "Could not load data: " + problem.message + ". Make sure you opened the site through node server/index.js (not file:// or GitHub Pages).";
     }
   }
 
-  unlockButton.addEventListener("click", () => {
-    const entered = tokenInput.value.trim();
-    if (!entered) {
-      gateError.textContent = "Enter the admin token to continue.";
+  async function unlock() {
+    gateError.textContent = "";
+    const username = userInput.value.trim();
+    const password = passwordInput.value;
+    if (!username || !password) {
+      gateError.textContent = "Enter both username and password.";
       return;
     }
-    token = entered;
-    sessionStorage.setItem("hf_admin_token", token);
-    gateError.textContent = "";
-    showDashboard();
-  });
-  tokenInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") unlockButton.click();
+    unlockButton.disabled = true;
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) throw new Error(data.error || "Sign in failed");
+      token = data.token;
+      sessionStorage.setItem("hf_admin_token", token);
+      passwordInput.value = "";
+      showDashboard();
+    } catch (error) {
+      gateError.textContent = error.message || "Sign in failed";
+    } finally {
+      unlockButton.disabled = false;
+    }
+  }
+
+  unlockButton.addEventListener("click", unlock);
+  [userInput, passwordInput].forEach(input => {
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") unlock();
+    });
   });
 
   $("#refreshAdmin").addEventListener("click", load);
   $("#year").textContent = String(new Date().getFullYear());
 
   if (token) {
-    tokenInput.value = token;
     showDashboard();
   } else {
     gate.hidden = false;

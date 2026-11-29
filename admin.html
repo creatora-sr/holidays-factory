@@ -31,10 +31,14 @@
     <div class="container" id="adminGate" style="padding:24px 0;max-width:560px">
       <div class="quote-card">
         <h2 style="font-size:1.4rem;margin-bottom:10px">Unlock the dashboard</h2>
-        <p style="color:var(--muted);margin-bottom:16px">Enquiry and subscriber data is private. Enter the admin token printed when <code>node server/index.js</code> started (or saved in <code>data/admin-token.txt</code>).</p>
+        <p style="color:var(--muted);margin-bottom:16px">Enquiry and subscriber data is private. Sign in with the username and password saved in <code>.env</code> (or the admin token if you have it).</p>
         <div class="field">
-          <label for="adminToken">Admin token</label>
-          <input type="password" id="adminToken" autocomplete="off" aria-describedby="adminGateError" />
+          <label for="adminUser">Username</label>
+          <input type="text" id="adminUser" autocomplete="username" />
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" autocomplete="current-password" aria-describedby="adminGateError" />
           <span class="field-error" id="adminGateError" aria-live="polite"></span>
         </div>
         <button class="btn btn-primary" id="unlockAdmin" type="button" style="margin-top:14px">Unlock dashboard</button>
