@@ -375,10 +375,10 @@ dialog::backdrop { background: rgba(11,31,58,.6); backdrop-filter: blur(3px); }
   color: #ffffff;
   opacity: .95;
   filter: drop-shadow(0 8px 18px rgba(0,0,0,.38));
-  animation: flyPlane 20s linear infinite;
+  animation: flyPlane 20s linear infinite reverse;
   will-change: transform, opacity;
 }
-.plane img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.plane svg { width: 100%; height: 100%; display: block; }
 
 /* smaller plane on phones so the flight stays visible on mobile */
 @media (max-width: 720px) {
@@ -393,18 +393,9 @@ dialog::backdrop { background: rgba(11,31,58,.6); backdrop-filter: blur(3px); }
 }
 
 @keyframes flyPlane {
-  0% { transform: translateX(0) translateY(0) rotate(0deg); opacity: 0; }
-  2% { opacity: .95; }
-  7% { transform: translateX(9vw) translateY(14px) rotate(-12deg); }
-  14% { transform: translateX(20vw) translateY(52px) rotate(-20deg); }
-  24% { transform: translateX(34vw) translateY(38px) rotate(-8deg); }
-  36% { transform: translateX(50vw) translateY(12px) rotate(0deg); }
-  50% { transform: translateX(64vw) translateY(-12px) rotate(4deg); }
-  64% { transform: translateX(76vw) translateY(-20px) rotate(10deg); }
-  74% { transform: translateX(86vw) translateY(-18px) rotate(12deg); }
-  84% { transform: translateX(94vw) translateY(-14px) rotate(12deg); opacity: .95; }
-  92% { transform: translateX(100vw) translateY(-12px) rotate(10deg); opacity: 0; }
-  100% { transform: translateX(108vw) translateY(-10px) rotate(8deg); opacity: 0; }
+  0% { transform: translateX(-12vw) translateY(0) rotate(0deg); opacity: 0; }
+  50% { transform: translateX(46vw) translateY(0) rotate(0deg); opacity: .95; }
+  100% { transform: translateX(104vw) translateY(0) rotate(0deg); opacity: 0; }
 }
 
 /* floating globe */

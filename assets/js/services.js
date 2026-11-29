@@ -41,7 +41,9 @@
       summary: "AC sleeper and Volvo coaches for the hill stations and nearby getaways.",
       images: [
         { src: "bus-highway.jpg", alt: "Volvo bus cruising on a highway" },
-        { src: "bus-fleet.jpg", alt: "Fleet of white intercity buses" }
+        { src: "bus-fleet.jpg", alt: "Fleet of white intercity buses" },
+        { src: "bus-fleet-2.jpg", alt: "White intercity buses lined up" },
+        { src: "bus-fleet-3.jpg", alt: "Close-up of an intercity bus" }
       ],
       facilities: [
         "AC sleeper and Volvo coaches",
@@ -129,7 +131,7 @@
       summary: "Thoughtful itineraries with the boring bits taken care of — just show up and enjoy.",
       images: [
         { src: "resort-night.jpg", alt: "Resort and pool lit up at night" },
-        { src: "resort-cottage.jpg", alt: "Wooden mountain cottage in a resort" },
+        { src: "resort-interior.jpg", alt: "Hotel room with a valley view" },
         { src: "resort-lake.jpg", alt: "Resort swimming pool beside the hotel" }
       ],
       facilities: [
@@ -325,6 +327,14 @@
     gallery.innerHTML = service.images.map((image) =>
       '<figure class="service-shot"><img src="' + IMG + image.src + '" alt="' + image.alt + '" /></figure>'
     ).join("");
+    // Keep the gallery tidy if a photo ever fails to load: hide that tile
+    // instead of showing an empty broken-image placeholder.
+    $$("img", gallery).forEach((image) => {
+      image.addEventListener("error", () => {
+        const shot = image.closest(".service-shot");
+        if (shot) shot.hidden = true;
+      });
+    });
 
     const cta = $("#serviceDialogCta");
     cta.textContent = service.cta + " →";

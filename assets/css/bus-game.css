@@ -113,6 +113,9 @@
 
 .bus-hint {
   bottom: 14px;
+  left: 16px;
+  transform: none;
+  justify-content: flex-start;
   max-width: calc(100% - 32px);
 }
 

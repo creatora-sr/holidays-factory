@@ -329,9 +329,9 @@
 
   /* ---------------- builders ---------------- */
   const mat = {
-    busBody: new THREE.MeshLambertMaterial({ color: 0x15181d }),
-    busUpper: new THREE.MeshLambertMaterial({ color: 0x1d222a }),
-    busRoof: new THREE.MeshLambertMaterial({ color: 0x2b313a }),
+    busBody: new THREE.MeshLambertMaterial({ color: 0x0e1013 }),
+    busUpper: new THREE.MeshLambertMaterial({ color: 0x14171c }),
+    busRoof: new THREE.MeshLambertMaterial({ color: 0x1a1e23 }),
     glass: new THREE.MeshPhongMaterial({ color: 0x0d1a26, shininess: 100, specular: 0x9fd8ff, transparent: true, opacity: 0.92 }),
     red: new THREE.MeshLambertMaterial({ color: 0xc0392b }),
     tyre: new THREE.MeshLambertMaterial({ color: 0x14161a }),
@@ -344,8 +344,8 @@
     leaf1: new THREE.MeshLambertMaterial({ color: 0x2f8f45 }),
     leaf2: new THREE.MeshLambertMaterial({ color: 0x37a04e }),
     bush: new THREE.MeshLambertMaterial({ color: 0x3f9b52 }),
-    hill: new THREE.MeshLambertMaterial({ color: 0x5f9b6a }),
-    hillFar: new THREE.MeshLambertMaterial({ color: 0x6fa9c9 }),
+    hill: new THREE.MeshLambertMaterial({ color: 0x3f7d52 }),
+    hillFar: new THREE.MeshLambertMaterial({ color: 0x4a7f9e }),
     cloud: new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.92, depthWrite: false }),
     gold: new THREE.MeshPhongMaterial({ color: 0xffcc33, emissive: 0x7a5200, shininess: 110, specular: 0xffffaa }),
     skin: new THREE.MeshLambertMaterial({ color: 0xf3c49b }),
@@ -437,10 +437,28 @@
       g.add(mir);
     });
 
-    // rear
-    const rear = new THREE.Mesh(new THREE.BoxGeometry(BUS_W - 0.1, 2.4, 0.25), mat.busUpper);
+    // rear (detailed back of the coach)
+    const rear = new THREE.Mesh(new THREE.BoxGeometry(BUS_W - 0.1, 2.4, 0.25), mat.busBody);
     rear.position.set(0, 2.0, BUS_L / 2 + 0.02);
     g.add(rear);
+    const rearName = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.8, 0.34),
+      new THREE.MeshBasicMaterial({ map: textTexture("ATUL TOURISM", "#0a0a0c", "#ffae2b") })
+    );
+    rearName.position.set(0, 1.92, BUS_L / 2 + 0.16);
+    g.add(rearName);
+    const rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.1, 0.1), mat.glass);
+    rearGlass.position.set(0, 2.78, BUS_L / 2 + 0.16);
+    g.add(rearGlass);
+    const rearGrill = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 0.08), mat.dark);
+    rearGrill.position.set(0, 1.15, BUS_L / 2 + 0.18);
+    g.add(rearGrill);
+    const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(BUS_W, 0.42, 0.3), mat.busRoof);
+    rearBumper.position.set(0, 0.52, BUS_L / 2 + 0.1);
+    g.add(rearBumper);
+    const brakeBar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.08), mat.taillight);
+    brakeBar.position.set(0, 3.34, BUS_L / 2 + 0.16);
+    g.add(brakeBar);
     [-0.95, 0.95].forEach((hx) => {
       const tl = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.12), mat.taillight);
       tl.position.set(hx, 1.3, BUS_L / 2 + 0.16);
@@ -779,9 +797,10 @@
     pools.segs.forEach((s, i) => { s.position.z = G.busZ - i * SEG_LEN + SEG_LEN; });
     // traffic
     pools.cars.forEach((c, i) => {
-      c.position.z = G.busZ - rand(180, 620) - i * 30;
+      c.position.z = G.busZ - (120 + i * 30 + rand(0, 25));
       c.position.x = pick(LANES_X);
-      c.userData.mps = rand(12, 22);
+      c.userData.mps = rand(13, 24);
+      c.userData.targetX = null;
       c.userData.passed = false;
       c.visible = true;
     });
@@ -858,12 +877,12 @@
     initAudio();
     resetWorld();
     // snap the chase camera to the bus (no fly-back from the old position)
-    camPos.set(G.x * 0.8, 6.4, G.busZ + 16.5);
+    camPos.set(G.x * 0.85, 4.15, G.busZ + 11.5);
     if (camera) {
       camera.position.copy(camPos);
-      camera.fov = 58;
+      camera.fov = 56;
       camera.updateProjectionMatrix();
-      camera.lookAt(G.x * 0.6, 3.2, G.busZ - 26);
+      camera.lookAt(G.x * 0.6, 2.4, G.busZ - 30);
     }
     G.state = "playing";
     show(ui.menu, false); show(ui.pause, false); show(ui.over, false); show(ui.hud, true);
@@ -986,8 +1005,22 @@
       G.vx = lerp(G.vx, targetVx, Math.min(1, dt * 6));
       G.x = clamp(G.x + G.vx * dt, -5.4, 5.4);
 
-      if (keys.brake) G.kmh -= 62 * dt;
-      else G.kmh += (keys.gas ? 34 : 15) * dt;
+      // speed — no gas/brake = auto cruise, BUT the bus automatically
+      // crawls (max 38 km/h) when a bus stop is just ahead, so kids can
+      // simply release the gas and the passengers hop on.
+      if (keys.brake) {
+        G.kmh -= 62 * dt;
+      } else {
+        G.kmh += (keys.gas ? 34 : 15) * dt;
+        if (!keys.gas) {
+          const stopCrawl = pools.stops.some((s) => {
+            if (s.userData.boarded || s.userData.missed) return false;
+            const dz = s.position.z - G.busZ;
+            return dz < 6 && dz > -70;
+          });
+          if (stopCrawl && G.kmh > 38) G.kmh = 38;
+        }
+      }
       G.kmh = clamp(G.kmh, 0, MAX_KMH);
 
       const mps = G.kmh / 3.6;
@@ -1042,8 +1075,8 @@
         const hidden = pools.cars.find((c) => !c.visible);
         if (hidden) {
           const lane = pick(LANES_X);
-          hidden.position.set(lane, 0, G.busZ - rand(230, 420));
-          hidden.userData.mps = rand(12, 22);
+          hidden.position.set(lane, 0, G.busZ - rand(130, 280));
+          hidden.userData.mps = rand(13, 24);
           hidden.userData.targetX = lane;
           hidden.userData.passed = false;
           hidden.visible = true;
@@ -1065,8 +1098,8 @@
         if (c.position.z > G.busZ + 45) {
           // recycled ahead, random lane
           const lane = pick(LANES_X);
-          c.position.set(lane, 0, G.busZ - rand(240, 430));
-          c.userData.mps = rand(12, 22);
+          c.position.set(lane, 0, G.busZ - rand(110, 260));
+          c.userData.mps = rand(13, 24);
           c.userData.targetX = null;
           c.userData.passed = false;
         }
@@ -1108,7 +1141,7 @@
         } else if (!s.userData.boarded && !s.userData.missed) {
           const near = Math.abs(dz) < 8;
           const onSide = Math.abs(G.x - s.position.x) < 4.6;
-          if (near && onSide && G.kmh < 40) {
+          if (near && onSide && G.kmh < 45) {
             s.userData.boarded = true;
             if (s.userData.people) s.userData.people.visible = false;
             G.pax += s.userData.pax;
@@ -1116,9 +1149,10 @@
             sfx.board();
             burst({ x: s.position.x, y: 3, z: s.position.z }, "#7ee08a", 16);
             floatText("+100 · " + s.userData.pax + " passengers 🧳", { x: s.position.x, y: 5, z: s.position.z }, "#8ff0a0", 26);
-          } else if (dz < -8) {
+          } else if (dz > 8) {
+            // stop is now behind the bus and we never stopped for it
             s.userData.missed = true;
-            floatText("Bus stop chhoot gaya — ruko! 🚌", null, "#ffd34d", 24);
+            floatText("Bus stop chhoot gaya — gas chhodo! 🚌", null, "#ffd34d", 24);
           }
         }
       }
@@ -1203,21 +1237,21 @@
   function updateCamera(dt) {
     if (!camera) return;
     const speed01 = G.kmh / MAX_KMH;
-    const tx = G.x * 0.8;
-    const ty = 6.4 + speed01 * 0.7;
-    const tz = G.busZ + 16.5;
-    const k = 1 - Math.pow(0.0015, dt);
+    const tx = G.x * 0.85;
+    const ty = 4.15 + speed01 * 0.35;
+    const tz = G.busZ + 11.5;               // tight chase cam -> the bus looks BIG
+    const k = 1 - Math.pow(0.0001, dt);
     camPos.x = lerp(camPos.x, tx, k);
     camPos.y = lerp(camPos.y, ty, k);
-    camPos.z = lerp(camPos.z, tz, k);
+    camPos.z = tz;                          // exact follow, no speed lag
     camera.position.copy(camPos);
     if (G.shake > 0) {
       camera.position.x += rand(-1, 1) * G.shake * 0.6;
       camera.position.y += rand(-1, 1) * G.shake * 0.5;
     }
-    camLook.set(G.x * 0.6, 3.2, G.busZ - 26);
+    camLook.set(G.x * 0.6, 2.4, G.busZ - 30);
     camera.lookAt(camLook);
-    const targetFov = 58 + speed01 * 16;
+    const targetFov = 56 + speed01 * 10;
     if (Math.abs(camera.fov - targetFov) > 0.05) {
       camera.fov = lerp(camera.fov, targetFov, Math.min(1, dt * 2));
       camera.updateProjectionMatrix();
@@ -1230,7 +1264,7 @@
 
     // "car ahead" warning
     if (G.warning && G.state === "playing") {
-      const p = project(G.x, 5.5, G.busZ - 26);
+      const p = project(G.x, 8.5, G.busZ - 40);
       if (p) {
         const label = "⚠ Car ahead!";
         fxCtx.font = "800 17px system-ui, sans-serif";
@@ -1458,6 +1492,8 @@
     resize();
     loadBest();
     resetWorld();
+    // handy for automated checks / debugging in the console
+    window.__busGame = { G: G, pools: pools, camera: camera, keys: keys };
     show(ui.hud, false);
     show(ui.pause, false);
     show(ui.over, false);

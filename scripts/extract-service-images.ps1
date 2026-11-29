@@ -15,6 +15,8 @@ $crops = @(
   @("flight-sky",         "Screenshot 2026-11-29 084810.png",   0,   0, 378, 301),
   @("bus-highway",        "Screenshot 2026-11-29 084810.png", 380,   0, 380, 301),
   @("bus-fleet",          "Screenshot 2026-11-29 085552.png",   0, 105, 388, 217),
+  @("bus-fleet-2",        "Screenshot 2026-11-29 085552.png",   0, 115, 120, 195),
+  @("bus-fleet-3",        "Screenshot 2026-11-29 085552.png", 245, 105, 143, 205),
   @("car-pickup",         "Screenshot 2026-11-29 084752.png",   0,   0, 455, 424),
   @("car-terminal",       "Screenshot 2026-11-29 084752.png", 455,   0, 305, 212),
   @("car-vip",            "Screenshot 2026-11-29 084752.png", 455, 212, 290, 188),
