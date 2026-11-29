@@ -52,7 +52,7 @@
 
   // graceful fallback when THREE.js did not load
   if (typeof THREE === "undefined") {
-    if (ui.lede) ui.lede.innerHTML = "3D game load nahi ho paya — <strong>assets/js/three.min.js</strong> check karo aur page refresh karo.";
+    if (ui.lede) ui.lede.innerHTML = "The 3D game could not load — check <strong>assets/js/three.min.js</strong> and refresh the page.";
     if (ui.start) ui.start.disabled = true;
     return;
   }
@@ -928,10 +928,10 @@
     saveBest();
     const crashed = G.lives <= 0;
     if (ui.overEyebrow) ui.overEyebrow.textContent = crashed ? "💥 Bus damaged" : "🏁 Trip complete";
-    if (ui.overTitle) ui.overTitle.textContent = crashed ? "Bus crash ho gaya!" : "Shandar trip!";
+    if (ui.overTitle) ui.overTitle.textContent = crashed ? "Bus crashed!" : "Great trip!";
     if (ui.overText) ui.overText.textContent = crashed
-      ? "Traffic mein thoda careful raho — dobara try karo, aap kar loge!"
-      : "Highway par khoob masti hui — aur passengers bhi mil gaye!";
+      ? "Be a little more careful in traffic — try again, you've got this!"
+      : "Great run on the highway — and you picked up passengers too!";
     if (ui.overDist) ui.overDist.textContent = G.km.toFixed(2) + " km";
     if (ui.overScore) ui.overScore.textContent = Math.floor(G.score);
     if (ui.overCoins) ui.overCoins.textContent = G.coins;
@@ -992,7 +992,7 @@
   }
 
   function onLevelUp() {
-    G.banner = { title: "LEVEL " + G.level, sub: "Traffic badh gaya! 🚦", t: 2.1, max: 2.1 };
+    G.banner = { title: "LEVEL " + G.level, sub: "Traffic increased! 🚦", t: 2.1, max: 2.1 };
     sfx.level();
   }
 
@@ -1182,7 +1182,7 @@
           } else if (dz > 8) {
             // stop is now behind the bus and we never stopped for it
             s.userData.missed = true;
-            floatText("Bus stop chhoot gaya — gas chhodo! 🚌", null, "#ffd34d", 24);
+            floatText("Missed the bus stop — ease off the gas! 🚌", null, "#ffd34d", 24);
           }
         }
       }
@@ -1577,7 +1577,7 @@
   } catch (err) {
     // graceful fallback: keep the menu usable and explain
     if (ui.lede) {
-      ui.lede.innerHTML = "Aapke browser mein 3D (WebGL) available nahi hai — Bus Drive ke liye Chrome / Edge / Firefox yaani koi bhi modern browser use karo.";
+      ui.lede.innerHTML = "3D (WebGL) is not available in your browser — use a modern browser like Chrome, Edge, or Firefox to play Bus Drive.";
     }
     if (ui.start) ui.start.disabled = true;
     drawFx();
