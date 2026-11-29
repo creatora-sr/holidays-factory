@@ -40,6 +40,10 @@ async page => {
   };
   for (const [id, title] of Object.entries(expected)) {
     await page.click('.service-card[data-service="' + id + '"]');
+    await page.waitForFunction(() => {
+      const imgs = [...document.querySelectorAll(".service-shot img")];
+      return imgs.length > 0 && imgs.every(i => i.complete && i.naturalWidth > 0);
+    }, null, { timeout: 5000 });
     const detail = await page.evaluate(() => {
       const d = document.querySelector("#serviceDialog");
       const imgs = [...document.querySelectorAll(".service-shot img")];
