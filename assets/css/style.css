@@ -728,6 +728,10 @@ body { animation: pageFadeIn .7s ease both; }
 .person-info p:last-of-type { margin-bottom: 0; }
 .person-tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 14px 0 0; }
 .person-tags li { background: #eef7f6; color: var(--teal-dark); font-size: .75rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+.person-points { list-style: none; padding: 0; margin: 10px 0 14px; display: grid; gap: 8px; }
+.person-points li { color: var(--muted); font-size: .88rem; line-height: 1.55; padding-left: 14px; position: relative; }
+.person-points li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+.person-points li strong { color: var(--navy); }
 
 /* hover transitions */
 .person-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(11,31,58,.12); border-color: var(--teal); }
