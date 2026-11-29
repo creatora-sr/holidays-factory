@@ -730,7 +730,7 @@
     document.body.classList.add("js-enhanced");
 
     // scroll-reveal targets
-    const revealSelectors = "section, .dest-card, .package-card, .feature-card, .quote-card, .info-card, .team-card, .stat-strip > div, .section-head";
+    const revealSelectors = "section, .dest-card, .package-card, .feature-card, .quote-card, .info-card, .team-card, .person-card, .service-card, .service-shot, .stat-strip > div, .section-head, .people-category";
     const targets = Array.from(document.querySelectorAll(revealSelectors));
     targets.forEach((el, index) => {
       el.classList.add("reveal");
