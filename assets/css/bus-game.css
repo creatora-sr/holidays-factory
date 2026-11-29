@@ -14,6 +14,24 @@
   width: 100%;
   height: 100%;
   touch-action: none;
+  z-index: 1;
+}
+
+#busFx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.bus-noscript {
+  position: absolute;
+  inset: auto 0 40% 0;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
 }
 
 /* Start menu */

@@ -330,7 +330,7 @@
   }
 
   function spawnCarAt(z, lane) {
-    const free = LANES.filter((l) => !G.cars.some((c) => Math.abs(c.offset - l) < 0.3 && c.z - G.camZ > z - 120));
+    const free = LANES.filter((l) => !G.cars.some((c) => Math.abs(c.target - l) < 0.3 && Math.abs(c.z - z) < 150));
     const useLane = lane != null ? lane : free.length ? pick(free) : pick(LANES);
     const truck = Math.random() < 0.22;
     G.cars.push({
@@ -340,8 +340,8 @@
       kmh: truck ? rand(42, 62) : rand(48, 82),
       type: truck ? "truck" : "car",
       color: truck ? "#e9edf1" : pick(CAR_COLORS),
-      w: (truck ? 0.17 : 0.125) * W,
-      h: (truck ? 0.135 : 0.095) * W,
+      wFrac: truck ? 0.17 : 0.125,
+      hFrac: truck ? 0.135 : 0.095,
       seed: Math.random() * 100,
       passed: false,
     });
@@ -530,7 +530,7 @@
           for (const c of G.cars) {
             const rel = c.z - G.camZ;
             if (rel < 26 && rel > -14) {
-              const thr = clamp((busHalf + c.w * 0.5) / (1.32 * nearHalf), 0.2, 0.6);
+              const thr = clamp((busHalf + c.wFrac * W * 0.5) / (1.32 * nearHalf), 0.2, 0.6);
               if (Math.abs(c.offset - G.offset) < thr) { crash(c); break; }
             }
           }
@@ -820,7 +820,7 @@
     if (scale < 0.035) return;
     const y = yOf(rel);
     const x = roadCenter(rel) + c.offset * halfWAt(rel);
-    const w = c.w * scale, h = c.h * scale;
+    const w = c.wFrac * W * scale, h = c.hFrac * W * scale;
     const bob = Math.sin(G.time * 7 + c.seed) * 1.5 * scale;
 
     ctx.save();

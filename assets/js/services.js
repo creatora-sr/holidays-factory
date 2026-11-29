@@ -280,7 +280,8 @@
     const anchor = trigger.getBoundingClientRect();
     const margin = 12;
     if (inHeader) {
-      const top = anchor.bottom + margin;
+      const headerBottom = trigger.closest(".site-header").getBoundingClientRect().bottom;
+      const top = headerBottom + margin;
       const left = Math.max(margin, Math.min(anchor.right - box.width, window.innerWidth - box.width - margin));
       ui.menu.style.top = top + "px";
       ui.menu.style.left = left + "px";
@@ -322,7 +323,7 @@
 
     const gallery = $("#serviceDialogGallery");
     gallery.innerHTML = service.images.map((image) =>
-      '<figure class="service-shot"><img src="' + IMG + image.src + '" alt="' + image.alt + '" loading="lazy" /></figure>'
+      '<figure class="service-shot"><img src="' + IMG + image.src + '" alt="' + image.alt + '" /></figure>'
     ).join("");
 
     const cta = $("#serviceDialogCta");

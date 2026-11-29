@@ -139,7 +139,7 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'"
 ].join("; ");
 
-const publicPages = new Set(["index.html", "destinations.html", "packages.html", "about.html", "contact.html", "admin.html", "game.html", "favicon.ico"]);
+const publicPages = new Set(["index.html", "destinations.html", "packages.html", "about.html", "contact.html", "bookings.html", "admin.html", "game.html", "favicon.ico", "favicon.png", "favicon.svg"]);
 const publicAssetExt = new Set([".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".ttf", ".woff", ".woff2"]);
 const publicRootImages = new Set(["aeroplane.png", "bus.png", "logo.png"]);
 const rateBuckets = new Map();
