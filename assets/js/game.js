@@ -125,7 +125,6 @@
   eng.rotation.x = Math.PI / 2;
   eng.position.set(0, 0.5, 1.1);
   planeGroup.add(eng);
-  planeGroup.position.copy(HUB_POS);
   scene.add(planeGroup);
 
   // ---------- Flight state ----------
@@ -139,24 +138,21 @@
     throttle: 0.2,
     autopilot: true,
     flightStart: 0,
-    simElapsed: 0,
   };
 
   const MAX_THRUST = 60; // km/h of acceleration per second at full throttle
   const DRAG = 0.02; // 1/s
-  const SPEED_CTRL = 0.15; // autothrottle response (1/s)
-  const UNITS_PER_KMH = 1 / 60; // 1 real second = 1 simulated minute
 
   function getSpeedKmh() {
-    return state.vel.length();
+    return state.vel.length() / 3.6;
   }
   function distToDest() {
     return Math.hypot(state.dest.x - state.pos.x, state.dest.z - state.pos.z);
   }
-  function descentPitchFor(altitude, seconds, speedKmh) {
-    const speedUnits = Math.max(0.5, speedKmh * UNITS_PER_KMH);
-    const descent = Math.max(0.05, altitude / seconds);
-    return -Math.asin(Math.min(1, descent / speedUnits));
+  function flarePitch(speedMs) {
+    const targetDescent = 3 / 3.6; // ~3 km/h descent while landing
+    const desiredDirY = Math.min(1, Math.max(-1, targetDescent / Math.max(0.1, speedMs)));
+    return Math.asin(desiredDirY);
   }
 
   function startFlight(dest) {
@@ -169,7 +165,6 @@
     state.phase = "takeoff";
     state.autopilot = true;
     state.flightStart = performance.now();
-    state.simElapsed = 0;
     $("gameMenu").classList.add("hidden");
     $("gameSummary").classList.add("hidden");
     $("gameLogPanel").classList.add("hidden");
@@ -185,7 +180,6 @@
     state.throttle = 0.2;
     state.phase = "takeoff";
     state.flightStart = performance.now();
-    state.simElapsed = 0;
   }
 
   // ---------- Flight log ----------
@@ -210,8 +204,8 @@
       to: dest.name,
       route: HUB_NAME + " → " + dest.name,
       date: new Date().toISOString(),
-      durationMin: Math.round((state.simElapsed / 60) * 10) / 10,
-      distanceKm: Math.round(destDistKm(dest) * 10) / 10,
+      durationMin: Math.round(((performance.now() - state.flightStart) / 1000) / 60 * 10) / 10,
+      distanceKm: Math.round(distToDest() * 10) / 10,
       status: "On Time",
     };
     const log = loadLog();
@@ -227,6 +221,7 @@
     state.thrust = 0;
     state.vel = new THREE.Vector3();
     state.pos.y = 0;
+    const dist = distToDest();
     const entry = addLogEntry(state.dest);
     $("gameSummaryTitle").textContent = entry.to + " landed safely";
     $("gameSummaryText").textContent = "Flight logged to your travel log. Great landing — the beaches are calling.";
@@ -335,14 +330,13 @@
 
   function update(dt, now) {
     const s = state;
-    if (!s.dest) return; // idle at the menu — no flight to simulate yet
-    s.simElapsed += dt;
     const dest = s.dest;
     const dx = dest.x - s.pos.x;
     const dz = dest.z - s.pos.z;
     const dist = Math.hypot(dx, dz);
     const desiredYaw = Math.atan2(dx, dz);
     const spd = getSpeedKmh();
+    const speedMs = spd / 3.6;
 
     // --- manual control ---
     if (!s.autopilot) {
@@ -362,15 +356,13 @@
     if (s.phase === "takeoff") phaseSpeed = 210;
     else if (s.phase === "cruise") phaseSpeed = 780;
     else if (s.phase === "approach") phaseSpeed = 300;
-    else if (s.phase === "landing") phaseSpeed = dist < 10 ? 50 : 130;
+    else if (s.phase === "landing") phaseSpeed = 130;
 
     let thrust = 0;
     if (phaseSpeed > 0) {
-      const useAuto = s.autopilot || s.phase === "takeoff" || s.phase === "landing";
-      const computed = useAuto
-        ? phaseSpeed * DRAG + (phaseSpeed - spd) * SPEED_CTRL
-        : Math.max(0, s.throttle) * MAX_THRUST;
-      thrust = s.phase === "landing" ? Math.max(-30, computed) : Math.max(0, computed);
+      const needed = phaseSpeed * DRAG;
+      const useAuto = s.autopilot || s.phase === "takeoff";
+      thrust = useAuto ? needed : Math.max(0, s.throttle) * MAX_THRUST;
     }
 
     // --- orientation ---
@@ -382,15 +374,14 @@
       s.vel.x += (dir.x * thrust - s.vel.x * DRAG) * dt;
       s.vel.y += (dir.y * thrust - s.vel.y * DRAG) * dt;
       s.vel.z += (dir.z * thrust - s.vel.z * DRAG) * dt;
-      const speedUnits = spd * UNITS_PER_KMH;
-      s.pos.addScaledVector(dir, speedUnits * dt);
-      if (s.pos.y < 0) s.pos.y = 0;
+      const vMs = s.vel.length() / 3.6;
+      s.pos.addScaledVector(dir, vMs * dt);
     }
 
     // --- phase machine ---
     if (s.phase === "takeoff") {
       s.pitch = Math.min(0.24, (spd / 210) * 0.24);
-      if (spd >= 190) {
+      if (spd >= 300) {
         s.phase = "cruise";
         s.pitch = 0;
         s.throttle = 0.3;
@@ -404,21 +395,20 @@
     } else if (s.phase === "approach") {
       if (s.autopilot) {
         s.yaw = desiredYaw;
-        s.pitch = descentPitchFor(s.pos.y, 30, spd);
+        s.pitch = dist > 22 ? -0.16 : -0.06;
       }
       if (dist < 30 && s.phase === "approach") {
         s.phase = "landing";
-        if (!s.autopilot) s.pitch = -0.08;
+        if (!s.autopilot) s.pitch = -0.12;
       }
     } else if (s.phase === "landing") {
       if (s.autopilot) {
         s.yaw = desiredYaw;
-        s.pitch = descentPitchFor(s.pos.y, 12, spd);
+        s.pitch = dist < 12 ? flarePitch(speedMs) : -0.12;
       } else if (dist < 12) {
-        s.pitch = descentPitchFor(s.pos.y, 12, spd);
+        s.pitch = flarePitch(speedMs);
       }
-      if (s.pos.y < 0.5) s.pitch = 0;
-      if (dist < 4 && spd < 180 && s.pos.y < 1) {
+      if (dist < 2.5 && spd < 110) {
         land();
       }
     }
