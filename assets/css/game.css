@@ -1,0 +1,334 @@
+/* Flight Log — Three.js game page styles */
+
+.game-shell {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 158px);
+  min-height: 540px;
+  overflow: hidden;
+  background: #0b1f3a;
+}
+
+#gameRoot {
+  position: absolute;
+  inset: 0;
+}
+
+#gameRoot canvas {
+  display: block;
+}
+
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 20, 38, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.game-overlay.hidden {
+  display: none;
+}
+
+.game-panel {
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--navy, #0b1f3a);
+  border-radius: 24px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  padding: 38px 40px;
+  max-width: 860px;
+  width: 100%;
+  text-align: center;
+  max-height: calc(100% - 48px);
+  overflow-y: auto;
+}
+
+.game-panel h1 {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  margin: 6px 0 12px;
+}
+
+.game-panel h2 {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  margin: 6px 0 12px;
+}
+
+.game-panel-wide {
+  max-width: 640px;
+}
+
+.game-lede {
+  color: #48617a;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0 auto 26px;
+}
+
+/* Destination grid */
+.dest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.dest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 2px solid #dbe6f0;
+  background: #f4f8fb;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.dest-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--coral, #f26b4e);
+}
+
+.dest-card[aria-pressed="true"] {
+  border-color: var(--coral, #f26b4e);
+  background: #fff1ec;
+}
+
+.dest-code {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--coral, #f26b4e);
+  font-size: 0.8rem;
+}
+
+.dest-name {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--navy, #0b1f3a);
+}
+
+.dest-country {
+  font-size: 0.85rem;
+  color: #58697e;
+}
+
+.dest-dist {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0e7c8c;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Flight log (menu) */
+.game-log-list {
+  min-height: 90px;
+  margin: 0 auto 22px;
+  max-width: 560px;
+}
+
+.game-log-empty {
+  color: #7a8aa0;
+  font-size: 0.92rem;
+}
+
+.game-log-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.game-log-entry {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  background: #f4f8fb;
+  border: 1px solid #dbe6f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.game-log-entry strong {
+  color: var(--navy, #0b1f3a);
+}
+
+.game-log-entry span {
+  display: block;
+  font-size: 0.8rem;
+  color: #58697e;
+}
+
+/* HUD */
+.game-hud {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+
+.game-hud > * {
+  pointer-events: auto;
+}
+
+.hud-top {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1080px, calc(100% - 40px));
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: rgba(8, 20, 38, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 12px 18px;
+  color: #fff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.hud-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #9fc3dd;
+}
+
+.hud-top strong {
+  font-size: 1.05rem;
+}
+
+.hud-stats {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-stat strong {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.hud-actions .btn {
+  pointer-events: auto;
+}
+
+.hud-hint {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: rgba(8, 20, 38, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #dbe9f3;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+
+.hud-hint kbd {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-size: 0.75rem;
+  font-family: inherit;
+}
+
+/* Summary */
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.summary-stat {
+  background: #f4f8fb;
+  border: 1px solid #dbe6f0;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.summary-stat strong {
+  font-size: 1.25rem;
+  color: var(--navy, #0b1f3a);
+}
+
+/* Buttons inside game panels */
+.game-panel .btn {
+  margin-top: 10px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .game-shell {
+    height: calc(100vh - 130px);
+    min-height: 480px;
+  }
+  .dest-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hud-top {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .hud-stats {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .game-panel {
+    padding: 26px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dest-grid {
+    grid-template-columns: 1fr;
+  }
+  .game-hud-hint {
+    display: none;
+  }
+}

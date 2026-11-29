@@ -14,3 +14,13 @@ logo.png
 node_modules/
 *.log
 .DS_Store
+
+# Local packaging / scratch copies
+complete-site-code/
+Holidays-Factory-Complete-Code.zip
+custom-features/
+custom-features.zip
+evidence/*-prof.json
+evidence/*-new*.json
+evidence/*-plane.json
+evidence/*-final.json

@@ -18,6 +18,18 @@ On startup a random **admin token** is printed in the terminal and written to `d
 
 > `scripts/server.js` is kept as a tiny static-only fallback. Use `server/index.js` for the full experience (forms persist to the database).
 
+## Opening poster / advertisement
+
+Every public page shows an opening poster (splash advertisement) on the first visit of a browser session. Save the artwork as `assets/images/poster.jpg` — `poster.jpeg`, `poster.png` and `poster.webp` are also picked up automatically. Close it with the × button, `Esc`, or a click on the dark backdrop.
+
+- `?poster=1` forces the poster to show again (handy while swapping artwork).
+- `?poster=0` skips it.
+- The poster shows a call-to-action button (`"View This Holiday &rarr;"`) linking to `packages.html`; override with `window.HF_POSTER = { src, alt, href, cta, ctaLabel, label }`.
+- To use a different file, alt text or a click-through link, set `window.HF_POSTER` before `main.js` loads:
+  ```html
+  <script>window.HF_POSTER = { src: "assets/images/my-ad.jpg", alt: "Diwali offer", href: "packages.html" };</script>
+  ```
+
 ## REST API
 
 | Method | Endpoint | Purpose |
@@ -44,8 +56,9 @@ curl "http://127.0.0.1:4173/api/packages?destination=Singapore&type=city"
 | --- | --- |
 | `index.html`, `destinations.html`, `packages.html`, `about.html`, `contact.html` | Public site |
 | `admin.html` | Live SQLite-backed enquiries/subscribers dashboard |
+| `game.html`, `assets/js/game.js`, `assets/css/game.css`, `assets/js/three.min.js` | **Flight Log** — Three.js flight game: fly from New Delhi to six overseas airports, with autopilot or manual controls; completed flights are saved to a browser flight log (localStorage). Linked from the "Play Flight Log" panel on the home page. |
 | `assets/css/style.css` | Shared responsive design system |
-| `assets/js/main.js` | Navigation, planner, filters, dialog, validated forms (API-first, offline fallback) |
+| `assets/js/main.js` | Navigation, planner, filters, dialog, validated forms (API-first, offline fallback), opening poster |
 | `assets/js/admin.js` | Admin dashboard data loading |
 | `assets/images/logo.webp`, `assets/favicon.png` | Brand logo used in every header/footer and as the site icon |
 | `assets/fonts/harlow-solid-italic.ttf` | Bundled Harlow Solid Italic display font used for headings, prices and stats |
@@ -63,7 +76,14 @@ curl "http://127.0.0.1:4173/api/packages?destination=Singapore&type=city"
 | `tests/playwright-cli-runbook.md` | Exact browser automation commands |
 | `tests/smoke.js`, `tests/fallback-check.js`, `tests/a11y-check.js`, `tests/capture-evidence.js` | `playwright-cli run-code` scripts |
 | `tests/api-smoke.js` | Zero-dependency Node API/database test |
+| `tests/game-smoke.js` | Playwright CLI checks for the Flight Log game (load, start, flying HUD, autopilot, log panel, console) |
 | `evidence/` | Screenshots, machine results, logs, snapshots |
+
+## Flight Log mini-game
+
+Open `game.html` (or click **Play Flight Log** on the home page). Choose an overseas destination — Dubai, London, Singapore, Bangkok, Kuala Lumpur or Tokyo — and the plane takes off from New Delhi, climbs, cruises, approaches and lands. A successful landing is written to a flight log (browser `localStorage`) which can be viewed or cleared from the menu.
+
+Autopilot is **on by default** — the game flies the whole route for you. To fly it yourself, press **C** (or use the Autopilot button) and use **W/S** for throttle, **A/D** or **←/→** or mouse movement to steer, **Q/E** or the mouse wheel to pitch, and **R** to restart the flight. Three.js is bundled locally in `assets/js/three.min.js` because the server's Content Security Policy only allows same-origin scripts.
 
 ## Verification
 
@@ -73,6 +93,7 @@ $token = (Get-Content 'data/admin-token.txt' -Raw).Trim()
 playwright-cli sessionstorage-set hf_admin_token $token
 playwright-cli --raw run-code --filename=tests/smoke.js | Out-File -Encoding utf8 evidence/smoke-results.json
 node tests/api-smoke.js
+playwright-cli --raw run-code --filename=tests/game-smoke.js
 playwright-cli console error
 ```
 
@@ -84,5 +105,6 @@ Latest results: browser **41/41**, API/database **12/12**, fallback/a11y/offline
 - The admin dashboard requires a per-run token (`X-Admin-Token`) — see `docs/security.md`; still demo-grade, not production auth.
 - GitHub Pages can host only the static front end; API calls fall back to `localStorage` there. Use the Node server for the full SQLite experience.
 - Prices, phone number and address are illustrative demo content.
+- Travel-mode hints: the home planner and package results show 🚌 **Bus** for Indian destinations (Manali & Kasol, Dharamshala & McLeodGanj, Shimla, Jibi Tungnath, Kashmir) and ✈️ **Flight** for international ones. An animated route strip shows the vehicle following a curved SVG path from New Delhi to the selected destination — the bus rolls along a winding road; the plane taxis, climbs with a growing contrail, cruises, then descends to land. The vehicle fades out before resetting, so a new selection never looks teleported.
 - Photos are stored locally in `assets/images/` and verified to load; descriptions and iconic sights are written into every destination card and detail dialog.
 - Designed for 1440×900, 820×1180 and 390×844.
