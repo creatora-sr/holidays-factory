@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bus Drive — gameplay demo</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px;
+    background: radial-gradient(circle at 50% 0%, #1d3a5c, #0a1220 60%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #eaf2ff;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(18px, 2.4vw, 26px);
+    letter-spacing: 0.3px;
+  }
+  h1 span { color: #ffd34d; }
+  .stage {
+    position: relative;
+    width: min(1100px, 100%);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #05080e;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .stage img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1280 / 640;
+    object-fit: cover;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: min(1100px, 100%);
+  }
+  button, a.btn {
+    font: inherit;
+    font-weight: 700;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 18px;
+    cursor: pointer;
+    text-decoration: none;
+    background: #ffd34d;
+    color: #12203a;
+  }
+  a.btn { background: rgba(255, 255, 255, 0.12); color: #eaf2ff; }
+  button:hover, a.btn:hover { filter: brightness(1.08); }
+  .track {
+    flex: 1 1 220px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    min-width: 160px;
+  }
+  .fill { height: 100%; width: 0%; background: #ffd34d; transition: width 80ms linear; }
+  .meta { font-size: 13px; color: #9fb6d4; }
+</style>
+</head>
+<body>
+  <h1>🚌 Bus Drive — <span>live gameplay demo</span></h1>
+
+  <div class="stage">
+    <img id="frame" src="demo-frames/f00.jpg" alt="Bus Drive gameplay demo" />
+  </div>
+
+  <div class="bar">
+    <button id="toggle" type="button">⏸ Pause</button>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <span class="meta" id="counter">frame 1 / 60</span>
+    <a class="btn" href="bus-game.html">Play Bus Drive →</a>
+  </div>
+
+  <p class="meta">Yeh asli 3D game ke frames hain (60 frames, loop). Poora game khelne ke liye "Play Bus Drive" dabao.</p>
+
+  <script>
+    (function () {
+      var TOTAL = 60;
+      var FPS = 9;
+      var frames = [];
+      for (var i = 0; i < TOTAL; i++) {
+        var n = String(i).padStart(2, "0");
+        frames.push("demo-frames/f" + n + ".jpg");
+      }
+      frames.forEach(function (src) {
+        var img = new Image();
+        img.src = src;
+      });
+
+      var frameEl = document.getElementById("frame");
+      var fillEl = document.getElementById("fill");
+      var counterEl = document.getElementById("counter");
+      var toggleEl = document.getElementById("toggle");
+      var index = 0;
+      var playing = true;
+
+      function draw() {
+        frameEl.src = frames[index];
+        fillEl.style.width = ((index + 1) / TOTAL) * 100 + "%";
+        counterEl.textContent = "frame " + (index + 1) + " / " + TOTAL;
+      }
+
+      var timer = setInterval(function () {
+        if (!playing) return;
+        index = (index + 1) % TOTAL;
+        draw();
+      }, 1000 / FPS);
+
+      toggleEl.addEventListener("click", function () {
+        playing = !playing;
+        toggleEl.textContent = playing ? "⏸ Pause" : "▶ Play";
+      });
+
+      draw();
+    })();
+  </script>
+</body>
+</html>

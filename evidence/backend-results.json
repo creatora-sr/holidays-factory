@@ -1,15 +1,15 @@
 {
-  "runAt": "2026-11-28T11:16:23.991Z",
+  "runAt": "2026-11-29T06:29:06.182Z",
   "base": "http://127.0.0.1:4173",
   "total": 12,
   "passed": 12,
   "failed": 0,
-  "testEmail": "api.test.1795864583597@example.com",
+  "testEmail": "api.test.1795933745749@example.com",
   "results": [
     {
       "id": "API-01 health",
       "status": "PASS",
-      "detail": "{\"destinations\":9,\"packages\":9,\"enquiries\":21,\"subscribers\":17}"
+      "detail": "{\"destinations\":9,\"packages\":9,\"enquiries\":34,\"subscribers\":31}"
     },
     {
       "id": "API-02 catalogue",
@@ -29,12 +29,12 @@
     {
       "id": "API-05 create enquiry",
       "status": "PASS",
-      "detail": "{\"ok\":true,\"id\":22,\"message\":\"Enquiry saved\"}"
+      "detail": "{\"ok\":true,\"id\":35,\"message\":\"Enquiry saved\"}"
     },
     {
       "id": "API-06 enquiry persisted in SQLite",
       "status": "PASS",
-      "detail": "{\"id\":22,\"name\":\"API Test Traveller\",\"email\":\"api.test.1795864583597@example.com\",\"phone\":\"9000000000\",\"destination\":\"Singapore\",\"month\":\"December\",\"travelers\":3,\"message\":\"Automated backend verification enquiry\",\"created_at\":\"2026-11-28T11:16:23.864Z\"}"
+      "detail": "{\"id\":35,\"name\":\"API Test Traveller\",\"email\":\"api.test.1795933745749@example.com\",\"phone\":\"9000000000\",\"destination\":\"Singapore\",\"month\":\"December\",\"travelers\":3,\"message\":\"Automated backend verification enquiry\",\"created_at\":\"2026-11-29T06:29:06.017Z\"}"
     },
     {
       "id": "API-07 validation",
@@ -44,12 +44,12 @@
     {
       "id": "API-08 subscribe + dedupe",
       "status": "PASS",
-      "detail": "{\"sub1\":{\"status\":201,\"data\":{\"ok\":true,\"id\":24,\"message\":\"Subscribed\"}},\"sub2\":{\"status\":200,\"data\":{\"ok\":true,\"duplicate\":true,\"message\":\"Already subscribed\"}}}"
+      "detail": "{\"sub1\":{\"status\":201,\"data\":{\"ok\":true,\"id\":39,\"message\":\"Subscribed\"}},\"sub2\":{\"status\":200,\"data\":{\"ok\":true,\"duplicate\":true,\"message\":\"Already subscribed\"}}}"
     },
     {
       "id": "API-09 subscriber persisted",
       "status": "PASS",
-      "detail": "count=18"
+      "detail": "count=32"
     },
     {
       "id": "API-10 unknown route",
@@ -59,7 +59,7 @@
     {
       "id": "API-11 admin token gate",
       "status": "PASS",
-      "detail": "{\"noAuth\":401,\"withAuth\":200,\"count\":22}"
+      "detail": "{\"noAuth\":401,\"withAuth\":200,\"count\":35}"
     },
     {
       "id": "API-12 private files blocked",
