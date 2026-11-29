@@ -4,6 +4,15 @@ data/*.db-shm
 data/*.db-wal
 data/admin-token.txt
 
+# Secrets: keep real keys/tokens out of Git. Only .env.example is committed.
+.env
+.env.*
+!.env.example
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+
 # Original uploaded logo source (optimised copies live in assets/)
 logo.png
 

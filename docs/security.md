@@ -28,10 +28,11 @@
 ## Deployment notes
 
 1. Never commit `data/*.db`, WAL files or `data/admin-token.txt` (already in `.gitignore`).
-2. Set a strong `ADMIN_TOKEN` before exposing the Node server; the generated token is only a local demo convenience.
-3. Put TLS in front of the server (reverse proxy) if used outside localhost.
-4. GitHub Pages serves static files only — the API is unavailable there, so forms use the documented `localStorage` fallback. Do not publish `admin.html` on Pages expecting it to work.
-5. The contact phone/email and prices are demo placeholders.
+2. Keep real secrets in `.env` (gitignored) or the process environment; `.env.example` is the committed template and contains no values. Real environment variables override `.env`.
+3. Set a strong `ADMIN_TOKEN` before exposing the Node server; the generated token is only a local demo convenience.
+4. Put TLS in front of the server (reverse proxy) if used outside localhost.
+5. GitHub Pages serves static files only — the API is unavailable there, so forms use the documented `localStorage` fallback. Do not publish `admin.html` on Pages expecting it to work.
+6. The contact phone/email and prices are demo placeholders.
 
 ## Remaining limitations
 

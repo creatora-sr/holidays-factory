@@ -61,6 +61,26 @@ def main() -> int:
         check("bus:drives", bus.km > 0 and bus.score > 0 and bus.kmh > 0,
               f"km={bus.km:.2f} score={int(bus.score)} kmh={bus.kmh:.0f}")
         check("bus:level", bus.level >= 1)
+
+        # Stop-button behaviour: brake at a sign, board riders, then resume.
+        bus.bus_z = bus.stops[0]["z"] + 120
+        bus.kmh = 60.0
+        bus.stops[0]["boarded"] = False
+        bus.stops[0]["missed"] = False
+        before_pax = bus.pax
+        bus.on_key_down("space")
+        ticks = 0
+        while bus.boarding <= 0 and bus.state == "playing" and ticks < 60 * 15:
+            bus.update(1 / 60)
+            ticks += 1
+        check("bus:stop-boards", bus.boarding > 0 and bus.pax > before_pax
+              and bus.kmh == 0.0,
+              f"pax+{bus.pax - before_pax} kmh={bus.kmh:.0f} ticks={ticks}")
+        for _ in range(100):
+            bus.update(1 / 60)
+        check("bus:resumes", bus.boarding == 0.0 and bus.kmh > 0.0,
+              f"kmh={bus.kmh:.0f}")
+
         bus.on_key_down("p")
         check("bus:pause", bus.state == "paused")
         bus.on_key_down("p")

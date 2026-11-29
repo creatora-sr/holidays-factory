@@ -30,6 +30,8 @@ Progress is saved locally:
 `W`/`S` throttle, `A`/`D` steer, `Q`/`E` pitch, `R` menu, `Esc` quit.
 
 **Highway Bus** — `←`/`→` or `A`/`D` steer, `↑`/`W` accelerate, `↓`/`S` brake,
+`Space` (or `B`) request a stop: the bus brakes at the next sign, passengers
+board and take seats inside the bus, then it pulls away again.
 `H` horn, `P` pause, `Enter`/`R` start or restart, `Esc` quit.
 
 ## Build your own game

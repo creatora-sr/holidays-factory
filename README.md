@@ -14,7 +14,7 @@ node server/index.js
 
 The SQLite database is created automatically at `data/holidays_factory.db` and seeded with the nine requested destinations (4 international + 5 domestic) and nine matching packages. Changing the catalogue bumps `seed_version` in `server/index.js`, which clears and reseeds only the catalogue tables while keeping enquiries/subscribers.
 
-On startup a random **admin token** is printed in the terminal and written to `data/admin-token.txt` (gitignored). Enter it on `admin.html` to unlock private enquiries/subscribers. Set `ADMIN_TOKEN` in the environment to use a fixed token instead.
+On startup a random **admin token** is printed in the terminal and written to `data/admin-token.txt` (gitignored). Enter it on `admin.html` to unlock private enquiries/subscribers. To use a fixed token or any other secret, copy `.env.example` to `.env` and set values there (for example `ADMIN_TOKEN=...`, `PORT=4173`). `.env` is gitignored and never committed; real environment variables override the file.
 
 > `scripts/server.js` is kept as a tiny static-only fallback. Use `server/index.js` for the full experience (forms persist to the database).
 

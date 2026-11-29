@@ -9,6 +9,7 @@ Controls
   Left / Right  or  A / D     steer
   Up / W                     accelerate
   Down / S                   brake
+  Space / B                  stop at the next bus sign; riders board and sit
   H                          horn
   P                          pause / resume
   Enter                      start
@@ -63,6 +64,11 @@ class BusGame(Game):
         self.level = 1
         self.invuln = 0.0
         self.horn_cooldown = 0.0
+        # Explicit stop: press SPACE (or B) near a sign to brake, board and sit.
+        self.stop_request = False
+        self.stop_target: dict | None = None
+        self.boarding = 0.0
+        self.boarded_now = 0
         self.time = 0.0
         self.car_timer = 1.0
         self.banner: tuple[str, float] | None = None
@@ -98,6 +104,34 @@ class BusGame(Game):
         self.cars.append({"x": lane, "z": self.bus_z - rand(130, 280),
                           "mps": rand(13, 24), "passed": False})
 
+    def request_stop(self) -> None:
+        """SPACE/B: brake at the next unserved stop, then let riders board."""
+        if self.state != "playing" or self.boarding > 0:
+            return
+        candidates = [
+            stop for stop in self.stops
+            if not stop["boarded"] and not stop["missed"]
+            and -180 < stop["z"] - self.bus_z < 20
+        ]
+        if not candidates:
+            self.banner = ("No bus stop nearby", 1.4)
+            return
+        self.stop_target = min(candidates, key=lambda s: abs(s["z"] - self.bus_z))
+        self.stop_request = True
+        self.banner = ("Bus stop ahead — braking", 1.6)
+
+    def begin_boarding(self) -> None:
+        """Park, open the doors and seat the waiting passengers."""
+        self.kmh = 0.0
+        self.stop_request = False
+        self.boarding = 1.4
+        self.boarded_now = randint(2, 5)
+        self.pax += self.boarded_now
+        self.score += 120
+        if self.stop_target is not None:
+            self.stop_target["boarded"] = True
+        self.banner = (f"+{self.boarded_now} passengers seated", 1.8)
+
     # ---------- simulation ----------
     def update(self, dt: float) -> None:
         self.time += dt
@@ -122,18 +156,31 @@ class BusGame(Game):
         self.vx = lerp(self.vx, direction * 7.5, dt * 6)
         self.x = clamp(self.x + self.vx * dt, -5.4, 5.4)
 
-        if self.pressed("s", "down"):
+        if self.boarding > 0:
+            # Doors open: the bus stays parked while passengers take seats.
+            self.boarding -= dt
+            self.kmh = 0.0
+            if self.boarding <= 0:
+                self.boarding = 0.0
+                self.stop_target = None
+                self.kmh = 22.0
+                self.banner = ("Doors closed — moving on", 1.2)
+        elif self.stop_request and self.stop_target is not None:
+            if self.stop_target["boarded"] or self.stop_target["missed"]:
+                self.stop_request = False
+                self.stop_target = None
+            else:
+                distance_ahead = self.bus_z - self.stop_target["z"]  # stop is ahead
+                if distance_ahead < 45:
+                    self.kmh -= 90 * dt
+                    if self.kmh <= 3:
+                        self.begin_boarding()
+                else:
+                    self.kmh = lerp(self.kmh, 60.0, dt * 2)
+        elif self.pressed("s", "down"):
             self.kmh -= 62 * dt
         else:
             self.kmh += (34 if self.pressed("w", "up") else 15) * dt
-            if not self.pressed("w", "up"):
-                stop_crawl = any(
-                    not stop["boarded"] and not stop["missed"] and
-                    -70 < stop["z"] - self.bus_z < 6
-                    for stop in self.stops
-                )
-                if stop_crawl and self.kmh > 38:
-                    self.kmh = 38
         self.kmh = clamp(self.kmh, 0, MAX_KMH)
 
         self.bus_z -= (self.kmh / 3.6) * dt
@@ -145,18 +192,15 @@ class BusGame(Game):
             self.level = new_level
             self.banner = (f"LEVEL {self.level} — traffic increases!", 2.1)
 
-        # bus stops: crawl past the sign to board passengers
+        # A stop passed without pressing the stop button is missed.
         for stop in self.stops:
-            dz = stop["z"] - self.bus_z
             if stop["boarded"] or stop["missed"]:
                 continue
-            if -70 < dz < 6 and self.kmh < 45:
-                stop["boarded"] = True
-                self.pax += randint(2, 5)
-                self.score += 120
-                self.banner = (f"+{self.pax} passengers aboard", 1.6)
-            elif dz > 8:
+            if stop["z"] - self.bus_z > 12:
                 stop["missed"] = True
+                if self.stop_target is stop:
+                    self.stop_request = False
+                    self.stop_target = None
 
         # coins
         for item in self.coin_items:
@@ -220,6 +264,8 @@ class BusGame(Game):
             self.horn_cooldown = 0.6
             if any(0 < car["z"] - self.bus_z < 60 for car in self.cars):
                 self.score += 5
+        elif key in ("space", "b"):
+            self.request_stop()
         elif key == "escape":
             self.save_best()
             self.quit()
@@ -279,21 +325,36 @@ class BusGame(Game):
             return
         self.rect(x - w / 2, y - h, x + w / 2, y, "#f8fafc", "#0b1f3a")
         self.rect(x - w / 2 + 6, y - h + 14, x + w / 2 - 6, y - h + 56, "#38bdf8")
+        # Passengers sit in the windows — one head per rider (up to eight shown).
+        shirt_colors = ("#fde68a", "#fca5a5", "#bbf7d0", "#ddd6fe", "#fdba74", "#a5f3fc")
+        for index in range(min(self.pax, 8)):
+            column, row = index % 4, index // 4
+            px = x - w / 2 + 17 + column * (w - 34) / 3
+            py = y - h + 30 + row * 18
+            self.circle(px, py, 5, shirt_colors[index % len(shirt_colors)], "#0b1f3a")
         self.rect(x - w / 2, y - h + 10, x + w / 2, y - h + 22, "#f26b4e")
+        if self.boarding > 0:
+            # A rider stepping through the door while the bus is parked.
+            self.circle(x - w / 2 - 12, y - 40, 7, "#fde68a", "#0b1f3a")
+            self.rect(x - w / 2 - 19, y - 33, x - w / 2 - 5, y - 8, "#2563eb")
         self.rect(x - w / 2 - 4, y - 26, x - w / 2 + 6, y - 4, "#1f2937")
         self.rect(x + w / 2 - 6, y - 26, x + w / 2 + 4, y - 4, "#1f2937")
         self.circle(x - w / 2 + 14, y - 4, 12, "#111827")
         self.circle(x + w / 2 - 14, y - 4, 12, "#111827")
 
     def draw_hud(self) -> None:
-        self.panel(14, 14, 300, 150, "#ffffff")
+        self.panel(14, 14, 320, 176, "#ffffff")
         self.text(28, 24, "HIGHWAY BUS", 22, "#0b1f3a")
         self.text(28, 56, f"Score: {int(self.score)}   Best: {self.best}", 17)
         self.text(28, 82, f"Speed: {round(self.kmh)} km/h   Level: {self.level}", 17)
-        self.text(28, 108, f"Lives: {'♥' * self.lives}   Passengers: {self.pax}", 17,
+        self.text(28, 108, f"Lives: {'♥' * self.lives}   Seated: {self.pax}", 17,
                   "#ef4444" if self.lives <= 1 else "#1c2b3a")
         self.text(28, 134, f"Coins: {self.coins}   Distance: {self.km:.2f} km", 15,
                   "#64748b", "nw", False)
+        status = "BOARDING..." if self.boarding > 0 else \
+                 ("STOPPING..." if self.stop_request else "SPACE = stop at bus sign")
+        self.text(28, 158, status, 14,
+                  "#16a34a" if self.boarding > 0 else "#0f7c86", "nw", False)
 
     def draw_overlay(self, title: str, subtitle: str) -> None:
         self.panel(self.width / 2 - 300, 180, 600, 250, "#ffffff")

@@ -12,6 +12,19 @@ const crypto = require("node:crypto");
 const { DatabaseSync } = require("node:sqlite");
 
 const root = path.resolve(__dirname, "..");
+
+/* Optional .env support: real environment variables always win. The .env
+   file is gitignored, so tokens/keys never need to live in the repository. */
+const envPath = path.join(root, ".env");
+if (fs.existsSync(envPath)) {
+  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (!match) continue;
+    const value = match[2].replace(/^["']|["']$/g, "");
+    if (process.env[match[1]] === undefined) process.env[match[1]] = value;
+  }
+}
+
 const dataDir = path.join(root, "data");
 const dbPath = path.join(dataDir, "holidays_factory.db");
 const port = Number(process.env.PORT || process.argv[2] || 4173);
@@ -23,6 +36,10 @@ fs.mkdirSync(dataDir, { recursive: true });
 
 /* Demo admin credential: generated per run unless explicitly supplied. */
 const adminToken = process.env.ADMIN_TOKEN || crypto.randomBytes(18).toString("hex");
+/* Login credentials come from .env (gitignored). Without a configured password
+   the generated token doubles as the password, so the demo still works. */
+const adminUsername = process.env.ADMIN_USERNAME || "admin";
+const adminPassword = process.env.ADMIN_PASSWORD || adminToken;
 const adminTokenPath = path.join(dataDir, "admin-token.txt");
 fs.writeFileSync(adminTokenPath, adminToken + "\n", { mode: 0o600 });
 
@@ -170,6 +187,12 @@ function sendText(res, status, text, type = "text/plain; charset=utf-8") {
   res.end(text);
 }
 
+function safeEqualStrings(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
 function isAdmin(req) {
   const supplied = String(req.headers["x-admin-token"] || "");
   const a = Buffer.from(supplied);
@@ -276,6 +299,17 @@ async function handleAPI(req, res, url) {
     const where = clauses.length ? " WHERE " + clauses.join(" AND ") : "";
     const items = db.prepare("SELECT * FROM packages" + where + " ORDER BY id").all(...params);
     return sendJSON(res, 200, { ok: true, count: items.length, items });
+  }
+
+  if (route === "/api/admin/login" && req.method === "POST") {
+    if (rateLimited(req)) return sendJSON(res, 429, { ok: false, error: "Too many requests. Please try again in 10 minutes." });
+    const body = await readBody(req);
+    const username = text(body.username, 80);
+    const password = String(body.password == null ? "" : body.password);
+    if (!safeEqualStrings(username, adminUsername) || !safeEqualStrings(password, adminPassword)) {
+      return sendJSON(res, 401, { ok: false, error: "Invalid username or password" });
+    }
+    return sendJSON(res, 200, { ok: true, username: adminUsername, token: adminToken });
   }
 
   if (route === "/api/enquiries" && req.method === "POST") {

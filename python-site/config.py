@@ -8,9 +8,16 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from envfile import load_dotenv
+
 # The Python app lives in <site>/python-site, so the site root is its parent.
 ROOT = Path(__file__).resolve().parent.parent
 PYTHON_DIR = Path(__file__).resolve().parent
+
+# Secrets and settings come from the real environment or the gitignored .env.
+load_dotenv(ROOT / ".env")
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "holidays_factory.db"
 ADMIN_TOKEN_PATH = DATA_DIR / "admin-token.txt"

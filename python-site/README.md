@@ -24,6 +24,11 @@ $env:ADMIN_TOKEN = "my-token"; python python-site/app.py
 The server prints a fresh admin token at startup and writes it to
 `data/admin-token.txt`. It uses the same SQLite database as the Node server.
 
+Secrets come from the real environment or a gitignored `.env` file in the site
+root. Copy `.env.example` to `.env` and set `ADMIN_TOKEN`, `HOST` and `PORT`
+there — never commit real keys. `.env` is loaded by `envfile.py`; existing
+environment variables take priority.
+
 ## Feature → Python file map
 
 Every part of the site has a Python module:

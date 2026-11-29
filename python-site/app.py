@@ -23,7 +23,8 @@ import pages
 import security
 import static_files
 from config import (
-    ADMIN_TOKEN_PATH, CONTENT_SECURITY_POLICY, HOST, MAX_BODY, PORT, ROOT, SECURITY_HEADERS,
+    ADMIN_PASSWORD, ADMIN_TOKEN_PATH, ADMIN_USERNAME, CONTENT_SECURITY_POLICY,
+    HOST, MAX_BODY, PORT, ROOT, SECURITY_HEADERS,
 )
 from security import RateLimiter
 
