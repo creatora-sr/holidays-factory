@@ -885,12 +885,12 @@
     initAudio();
     resetWorld();
     // snap the chase camera to the bus (no fly-back from the old position)
-    camPos.set(G.x * 0.85, 4.15, G.busZ + 11.5);
+    camPos.set(G.x * 0.85, 7.5, G.busZ + 18);
     if (camera) {
       camera.position.copy(camPos);
-      camera.fov = 56;
+      camera.fov = 52;
       camera.updateProjectionMatrix();
-      camera.lookAt(G.x * 0.6, 2.4, G.busZ - 30);
+      camera.lookAt(G.x * 0.6, 2.0, G.busZ - 48);
     }
     G.state = "playing";
     show(ui.menu, false); show(ui.pause, false); show(ui.over, false); show(ui.hud, true);
@@ -1263,9 +1263,9 @@
     const mode = cameraMode().id;
     let tx, ty, tz, lx, ly, lz, fov;
     if (mode === "chase") {
-      tx = G.x * 0.85; ty = 4.15 + speed01 * 0.35; tz = G.busZ + 11.5;
-      lx = G.x * 0.6; ly = 2.4; lz = G.busZ - 30;
-      fov = 56 + speed01 * 10;
+      tx = G.x * 0.85; ty = 7.5 + speed01 * 0.5; tz = G.busZ + 18;
+      lx = G.x * 0.6; ly = 2.0; lz = G.busZ - 48;
+      fov = 52 + speed01 * 6;
     } else if (mode === "top") {
       tx = G.x; ty = 60; tz = G.busZ;
       lx = G.x; ly = 0; lz = G.busZ;
@@ -1276,12 +1276,12 @@
       fov = 50;
     } else if (mode === "driver") {
       tx = G.x * 0.95; ty = 3.6; tz = G.busZ - 1.5;
-      lx = G.x * 0.6; ly = 2.4; lz = G.busZ - 40;
-      fov = 70;
+      lx = G.x * 0.6; ly = 2.4; lz = G.busZ - 55;
+      fov = 75;
     } else if (mode === "cinematic") {
-      tx = G.x + 18; ty = 9; tz = G.busZ + 22;
-      lx = G.x * 0.4; ly = 2.0; lz = G.busZ - 18;
-      fov = 48;
+      tx = G.x + 22; ty = 11; tz = G.busZ + 28;
+      lx = G.x * 0.4; ly = 2.0; lz = G.busZ - 24;
+      fov = 46;
     } else { // rear
       tx = G.x * 0.9; ty = 4.5; tz = G.busZ + 14;
       lx = G.x * 0.6; ly = 2.4; lz = G.busZ + 40;
