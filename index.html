@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/favicon.png" type="image/png" />
   <link rel="stylesheet" href="assets/css/style.css" />
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/services.js" defer></script>
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -120,6 +121,75 @@
         </div>
       </div>
     </div>
+
+    <!-- Travel services -->
+    <section class="section section-services" id="services" aria-labelledby="servicesHeading">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Everything for the journey</span>
+          <h2 id="servicesHeading">Travel services, all in one place</h2>
+          <p>Flights, stays, transfers and more. Tap any card to see what is included and the photos behind it.</p>
+        </div>
+        <div class="services-grid">
+          <button class="service-card" type="button" data-service="flights" style="--service-accent:#2563eb">
+            <span class="service-thumb"><img src="assets/images/services/flight-sky.jpg" alt="Airplane flying above the clouds" loading="lazy" /></span>
+            <span class="service-icon" aria-hidden="true">✈️</span>
+            <span class="service-name">Flights</span>
+            <span class="service-desc">Top airlines at prices worth boarding for.</span>
+            <span class="service-more">View facilities &rarr;</span>
+          </button>
+          <button class="service-card" type="button" data-service="bus" style="--service-accent:#16a34a">
+            <span class="service-thumb"><img src="assets/images/services/bus-highway.jpg" alt="Volvo bus cruising on a highway" loading="lazy" /></span>
+            <span class="service-icon" aria-hidden="true">🚌</span>
+            <span class="service-name">Bus Booking</span>
+            <span class="service-desc">AC sleeper and Volvo coaches across India.</span>
+            <span class="service-more">View facilities &rarr;</span>
+          </button>
+          <button class="service-card" type="button" data-service="car" style="--service-accent:#0891b2">
+            <span class="service-thumb"><img src="assets/images/services/car-pickup.jpg" alt="Airport pickup by car" loading="lazy" /></span>
+            <span class="service-icon" aria-hidden="true">🚗</span>
+            <span class="service-name">Car Rental</span>
+            <span class="service-desc">A car and a friendly face waiting at arrivals.</span>
+            <span class="service-more">View facilities &rarr;</span>
+          </button>
+          <button class="service-card" type="button" data-service="hotels" style="--service-accent:#7c3aed">
+            <span class="service-thumb"><img src="assets/images/services/hotel-room-2.jpg" alt="Comfortable hotel bedroom" loading="lazy" /></span>
+            <span class="service-icon" aria-hidden="true">🛏️</span>
+            <span class="service-name">Hotels</span>
+            <span class="service-desc">Rooms, pools and dining — see before you book.</span>
+            <span class="service-more">View facilities &rarr;</span>
+          </button>
+          <button class="service-card" type="button" data-service="multi-city" style="--service-accent:#0d9488">
+            <span class="service-thumb"><img src="assets/images/services/city-singapore.jpg" alt="Singapore skyline at dusk" loading="lazy" /></span>
+            <span class="service-icon" aria-hidden="true">🌍</span>
+            <span class="service-name">Multi-City Trips</span>
+            <span class="service-desc">Many cities, one beautifully planned holiday.</span>
+            <span class="service-more">View facilities &rarr;</span>
+          </button>
+          <button class="service-card" type="button" data-service="packages" style="--service-accent:#f59e0b">
+            <span class="service-thumb"><img src="assets/images/services/resort-night.jpg" alt="Resort and pool lit up at night" loading="lazy" /></span>
+            <span class="service-icon" aria-hidden="true">🎁</span>
+            <span class="service-name">Travel Packages</span>
+            <span class="service-desc">Ready-made itineraries, never ordinary.</span>
+            <span class="service-more">View facilities &rarr;</span>
+          </button>
+          <button class="service-card" type="button" data-service="offers" style="--service-accent:#ef4444">
+            <span class="service-thumb"><img src="assets/images/services/skyline-dubai.jpg" alt="Dubai skyline at night" loading="lazy" /></span>
+            <span class="service-icon" aria-hidden="true">🏷️</span>
+            <span class="service-name">Special Offers</span>
+            <span class="service-desc">Seasonal deals and early-bird prices.</span>
+            <span class="service-more">View facilities &rarr;</span>
+          </button>
+          <button class="service-card" type="button" data-service="bookings" style="--service-accent:#6366f1">
+            <span class="service-thumb"><img src="assets/images/services/skyline-singapore.jpg" alt="Singapore skyline over Marina Bay" loading="lazy" /></span>
+            <span class="service-icon" aria-hidden="true">📋</span>
+            <span class="service-name">My Bookings</span>
+            <span class="service-desc">Tickets and vouchers in one handy place.</span>
+            <span class="service-more">View facilities &rarr;</span>
+          </button>
+        </div>
+      </div>
+    </section>
 
     <!-- Destinations -->
     <section class="section" id="destinations">

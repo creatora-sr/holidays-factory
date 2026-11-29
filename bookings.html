@@ -7,6 +7,7 @@
   <link rel="icon" href="assets/favicon.png" type="image/png" />
   <link rel="stylesheet" href="assets/css/style.css" />
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/services.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -65,37 +66,64 @@
         <div class="field">
           <label for="departure">Departure</label>
           <select id="departure" name="departure">
-            <option value="DEL">New Delhi (DEL)</option>
-            <option value="BOM">Mumbai (BOM)</option>
-            <option value="BLR">Bengaluru (BLR)</option>
-            <option value="MAA">Chennai (MAA)</option>
-            <option value="CCU">Kolkata (CCU)</option>
-            <option value="HYD">Hyderabad (HYD)</option>
-            <option value="AMD">Ahmedabad (AMD)</option>
-            <option value="GOI">Goa (GOI)</option>
-            <option value="JAI">Jaipur (JAI)</option>
+            <optgroup label="International">
+              <option value="SIN">Singapore (SIN)</option>
+              <option value="DXB">Dubai (DXB)</option>
+              <option value="BKK">Bangkok (BKK)</option>
+              <option value="KUL">Kuala Lumpur (KUL)</option>
+              <option value="LHR">London (LHR)</option>
+              <option value="HND">Tokyo (HND)</option>
+            </optgroup>
+            <optgroup label="India">
+              <option value="DEL" selected>New Delhi (DEL)</option>
+              <option value="BOM">Mumbai (BOM)</option>
+              <option value="BLR">Bengaluru (BLR)</option>
+              <option value="MAA">Chennai (MAA)</option>
+              <option value="CCU">Kolkata (CCU)</option>
+              <option value="HYD">Hyderabad (HYD)</option>
+              <option value="AMD">Ahmedabad (AMD)</option>
+              <option value="GOI">Goa (GOI)</option>
+              <option value="JAI">Jaipur (JAI)</option>
+              <option value="COK">Kochi (COK)</option>
+              <option value="VNS">Varanasi (VNS)</option>
+              <option value="AGR">Agra (AGR)</option>
+              <option value="UDR">Udaipur (UDR)</option>
+              <option value="IXL">Leh (IXL)</option>
+              <option value="DED">Dehradun (DED)</option>
+              <option value="SXR">Srinagar (SXR)</option>
+            </optgroup>
           </select>
         </div>
         <div class="field">
           <label for="arrival">Arrival</label>
           <select id="arrival" name="arrival">
-            <option value="SIN">Singapore (SIN)</option>
-            <option value="KUL">Kuala Lumpur (KUL)</option>
-            <option value="DXB">Dubai (DXB)</option>
-            <option value="BKK">Bangkok (BKK)</option>
-            <option value="IXM">Manali (IXM)</option>
-            <option value="DHM">Dharamshala (DHM)</option>
-            <option value="SLV">Shimla (SLV)</option>
-            <option value="TUN">Tungnath (TUN)</option>
-            <option value="SXR">Srinagar (SXR)</option>
-            <option value="GOI">Goa (GOI)</option>
-            <option value="JAI">Jaipur (JAI)</option>
-            <option value="COK">Kochi (COK)</option>
-            <option value="VNS">Varanasi (VNS)</option>
-            <option value="AGR">Agra (AGR)</option>
-            <option value="UDR">Udaipur (UDR)</option>
-            <option value="IXL">Leh (IXL)</option>
-            <option value="DED">Dehradun (DED)</option>
+            <optgroup label="International">
+              <option value="SIN">Singapore (SIN)</option>
+              <option value="KUL">Kuala Lumpur (KUL)</option>
+              <option value="DXB">Dubai (DXB)</option>
+              <option value="BKK">Bangkok (BKK)</option>
+              <option value="LHR">London (LHR)</option>
+              <option value="HND">Tokyo (HND)</option>
+            </optgroup>
+            <optgroup label="India">
+              <option value="IXM">Manali (IXM)</option>
+              <option value="DHM">Dharamshala (DHM)</option>
+              <option value="SLV">Shimla (SLV)</option>
+              <option value="TUN">Tungnath (TUN)</option>
+              <option value="SXR">Srinagar / Kashmir (SXR)</option>
+              <option value="GOI">Goa (GOI)</option>
+              <option value="JAI">Jaipur (JAI)</option>
+              <option value="COK">Kochi (COK)</option>
+              <option value="VNS">Varanasi (VNS)</option>
+              <option value="AGR">Agra (AGR)</option>
+              <option value="UDR">Udaipur (UDR)</option>
+              <option value="IXL">Leh (IXL)</option>
+              <option value="DED">Dehradun (DED)</option>
+              <option value="BOM">Mumbai (BOM)</option>
+              <option value="BLR">Bengaluru (BLR)</option>
+              <option value="MAA">Chennai (MAA)</option>
+              <option value="CCU">Kolkata (CCU)</option>
+            </optgroup>
           </select>
         </div>
         <div class="field">
@@ -197,7 +225,7 @@
       var div = document.createElement('div');
       div.className = 'field';
       div.style.marginBottom = '10px';
-      div.innerHTML = '<select><option>Delhi</option><option>Singapore</option><option>Kuala Lumpur</option><option>Dubai</option><option>Bangkok</option><option>Manali</option><option>Dharamshala</option><option>Shimla</option><option>Tungnath</option><option>Kashmir</option></select>';
+      div.innerHTML = '<select><optgroup label="International"><option>Singapore</option><option>Kuala Lumpur</option><option>Dubai</option><option>Bangkok</option><option>London</option><option>Tokyo</option></optgroup><optgroup label="India"><option>Delhi</option><option>Mumbai</option><option>Goa</option><option>Jaipur</option><option>Manali</option><option>Dharamshala</option><option>Shimla</option><option>Tungnath</option><option>Kashmir</option><option>Kochi</option><option>Varanasi</option><option>Agra</option><option>Udaipur</option><option>Leh</option></optgroup></select>';
       list.appendChild(div);
     }
     addBtn.addEventListener('click', addCity);
