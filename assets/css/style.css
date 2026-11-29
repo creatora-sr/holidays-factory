@@ -774,3 +774,6 @@ body { animation: pageFadeIn .7s ease both; }
 /* Keep the field-title bar on its own row inside each people box. */
 .people-grid .person-card { flex-wrap: wrap; }
 .people-grid .person-info { flex: 1 1 260px; }
+
+/* More breathing room between every people box. */
+.people-grid { gap: 32px; }
