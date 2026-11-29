@@ -667,7 +667,7 @@
 
       const plane = document.createElement("div");
       plane.className = "plane";
-      plane.innerHTML = '<svg viewBox="0 0 128 64" aria-hidden="true" focusable="false"><defs><linearGradient id="planeGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient></defs><path d="M4 34 L108 18 L100 34 L108 50 Z" fill="url(#planeGrad)" stroke="rgba(11,31,58,.18)" stroke-width="1"/><path d="M46 34 L62 6 L70 6 L58 34 Z" fill="url(#planeGrad)" opacity=".92"/><path d="M46 34 L62 62 L70 62 L58 34 Z" fill="url(#planeGrad)" opacity=".92"/><circle cx="86" cy="30" r="3" fill="rgba(11,31,58,.35)"/><circle cx="78" cy="32" r="2.4" fill="rgba(11,31,58,.28)"/><circle cx="70" cy="34" r="2" fill="rgba(11,31,58,.22)"/></svg>';
+      plane.innerHTML = '<img class="plane-img" src="aeroplane.png" alt="" aria-hidden="true" />';
       layer.appendChild(plane);
 
       // floating globe

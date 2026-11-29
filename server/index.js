@@ -141,6 +141,7 @@ const contentSecurityPolicy = [
 
 const publicPages = new Set(["index.html", "destinations.html", "packages.html", "about.html", "contact.html", "admin.html", "game.html", "favicon.ico"]);
 const publicAssetExt = new Set([".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".ttf", ".woff", ".woff2"]);
+const publicRootImages = new Set(["aeroplane.png", "bus.png", "logo.png"]);
 const rateBuckets = new Map();
 
 function setRequestContext(req, res) {
@@ -326,7 +327,8 @@ function serveStatic(res, url, method) {
   if (requested === "/") requested = "/index.html";
   const clean = requested.replace(/^\/+/, "");
   const isPage = publicPages.has(clean);
-  const isAsset = clean.startsWith("assets/") && publicAssetExt.has(path.extname(clean).toLowerCase());
+  const isRootImage = publicRootImages.has(clean);
+  const isAsset = (clean.startsWith("assets/") || isRootImage) && publicAssetExt.has(path.extname(clean).toLowerCase());
   if (!isPage && !isAsset) return sendText(res, 404, "Not found");
 
   const file = path.resolve(root, clean);

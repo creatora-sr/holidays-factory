@@ -202,7 +202,9 @@
           '<span>' + service.title + '</span>' +
         '</button>'
       ).join("") + "</div>";
-    document.body.appendChild(menu);
+    // Mount on <html>, not <body>: the body's page-fade transform would
+    // otherwise become the containing block for these fixed elements.
+    document.documentElement.appendChild(menu);
 
     const launcher = document.createElement("button");
     launcher.className = "service-launcher";
@@ -212,7 +214,7 @@
     launcher.setAttribute("aria-expanded", "false");
     launcher.setAttribute("aria-controls", "serviceMenu");
     launcher.innerHTML = '<span class="service-launcher-icon" aria-hidden="true">🧭</span><span class="service-launcher-label">Travel services</span>';
-    document.body.appendChild(launcher);
+    document.documentElement.appendChild(launcher);
 
     const nav = $("#primaryNav");
     if (nav && !$("#navServices")) {
