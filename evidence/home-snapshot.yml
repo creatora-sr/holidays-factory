@@ -3,7 +3,7 @@
     - generic [ref=f31e3]:
       - link "Holidays Factory home" [ref=f31e4] [cursor=pointer]:
         - /url: index.html
-        - generic [aria-hidden] [ref=f31e5]: ✈
+        - generic [aria-hidden] [ref=f31e5]: âœˆ
         - generic [ref=f31e6]: HolidaysFactory
       - navigation "Primary navigation" [ref=f31e7]:
         - link "Home" [ref=f31e8] [cursor=pointer]:
@@ -28,7 +28,7 @@
           - text: are.
         - paragraph [ref=f31e21]: Handpicked holidays, honest prices and people who actually care. We turn your time off into the trip you'll talk about for years.
         - generic [ref=f31e22]:
-          - link "Explore Holiday Packages →" [ref=f31e23] [cursor=pointer]:
+          - link "Explore Holiday Packages â†’" [ref=f31e23] [cursor=pointer]:
             - /url: packages.html
           - link "Browse Destinations" [ref=f31e24] [cursor=pointer]:
             - /url: destinations.html
@@ -72,7 +72,7 @@
       - generic [ref=f31e60]:
         - generic [ref=f31e61]: Travelers
         - spinbutton "Travelers" [ref=f31e62]: "2"
-      - button "Find My Holiday →" [ref=f31e63] [cursor=pointer]
+      - button "Find My Holiday â†’" [ref=f31e63] [cursor=pointer]
     - generic [ref=f31e65]:
       - generic [ref=f31e66]:
         - generic [ref=f31e67]: Popular right now
@@ -88,10 +88,10 @@
             - paragraph [ref=f31e77]: A city-island where hawker food, futuristic gardens and a waterfront skyline meet.
             - paragraph [ref=f31e78]:
               - strong [ref=f31e79]: "Iconic:"
-              - text: Marina Bay Sands · Gardens by the Bay · Sentosa
+              - text: Marina Bay Sands Â· Gardens by the Bay Â· Sentosa
             - generic [ref=f31e80]:
-              - generic [ref=f31e81]: ☀ Year-round
-              - link "See holidays →" [ref=f31e83] [cursor=pointer]:
+              - generic [ref=f31e81]: â˜€ Year-round
+              - link "See holidays â†’" [ref=f31e83] [cursor=pointer]:
                 - /url: packages.html?destination=Singapore
         - article [ref=f31e84]:
           - generic [ref=f31e85]:
@@ -102,10 +102,10 @@
             - paragraph [ref=f31e90]: Pine forests, river valleys and slow cafe mornings in the heart of Himachal.
             - paragraph [ref=f31e91]:
               - strong [ref=f31e92]: "Iconic:"
-              - text: Rohtang Pass · Parvati Valley · Kasol cafes
+              - text: Rohtang Pass Â· Parvati Valley Â· Kasol cafes
             - generic [ref=f31e93]:
-              - generic [ref=f31e94]: ♋ Mar - Jun, Oct - Dec
-              - link "See holidays →" [ref=f31e96] [cursor=pointer]:
+              - generic [ref=f31e94]: â™‹ Mar - Jun, Oct - Dec
+              - link "See holidays â†’" [ref=f31e96] [cursor=pointer]:
                 - /url: packages.html?destination=Manali%20%26%20Kasol
         - article [ref=f31e97]:
           - generic [ref=f31e98]:
@@ -116,12 +116,12 @@
             - paragraph [ref=f31e103]: Houseboats, snow peaks and green valleys framed by the Himalayas.
             - paragraph [ref=f31e104]:
               - strong [ref=f31e105]: "Iconic:"
-              - text: Dal Lake · Gulmarg gondola · Pahalgam
+              - text: Dal Lake Â· Gulmarg gondola Â· Pahalgam
             - generic [ref=f31e106]:
-              - generic [ref=f31e107]: ♋ Apr - Oct
-              - link "See holidays →" [ref=f31e109] [cursor=pointer]:
+              - generic [ref=f31e107]: â™‹ Apr - Oct
+              - link "See holidays â†’" [ref=f31e109] [cursor=pointer]:
                 - /url: packages.html?destination=Kashmir
-      - link "View all destinations →" [ref=f31e111] [cursor=pointer]:
+      - link "View all destinations â†’" [ref=f31e111] [cursor=pointer]:
         - /url: destinations.html
     - generic [ref=f31e113]:
       - generic [ref=f31e114]:
@@ -137,11 +137,11 @@
             - heading "Singapore City Break" [level=3] [ref=f31e124]
             - paragraph [ref=f31e125]: Skyline views, garden walks and the best hawker courts in the city.
             - generic [ref=f31e126]:
-              - generic [ref=f31e127]: ⏱ 5 days
-              - generic [ref=f31e128]: ★ 4.8
+              - generic [ref=f31e127]: â± 5 days
+              - generic [ref=f31e128]: â˜… 4.8
             - generic [ref=f31e129]:
-              - generic [ref=f31e130]: ₹72,000 / person
-              - link "View package →" [ref=f31e131] [cursor=pointer]:
+              - generic [ref=f31e130]: â‚¹72,000 / person
+              - link "View package â†’" [ref=f31e131] [cursor=pointer]:
                 - /url: packages.html
         - article [ref=f31e132]:
           - generic [ref=f31e133]:
@@ -151,11 +151,11 @@
             - heading "Manali & Kasol Himalaya" [level=3] [ref=f31e137]
             - paragraph [ref=f31e138]: Rohtang roads, Parvati Valley cafes and a star-filled riverside night.
             - generic [ref=f31e139]:
-              - generic [ref=f31e140]: ⏱ 7 days
-              - generic [ref=f31e141]: ★ 4.9
+              - generic [ref=f31e140]: â± 7 days
+              - generic [ref=f31e141]: â˜… 4.9
             - generic [ref=f31e142]:
-              - generic [ref=f31e143]: ₹34,500 / person
-              - link "View package →" [ref=f31e144] [cursor=pointer]:
+              - generic [ref=f31e143]: â‚¹34,500 / person
+              - link "View package â†’" [ref=f31e144] [cursor=pointer]:
                 - /url: packages.html
         - article [ref=f31e145]:
           - generic [ref=f31e146]:
@@ -165,13 +165,13 @@
             - heading "Kashmir Paradise" [level=3] [ref=f31e150]
             - paragraph [ref=f31e151]: Shikara mornings, Gulmarg gondola rides and green Pahalgam valleys.
             - generic [ref=f31e152]:
-              - generic [ref=f31e153]: ⏱ 8 days
-              - generic [ref=f31e154]: ★ 4.9
+              - generic [ref=f31e153]: â± 8 days
+              - generic [ref=f31e154]: â˜… 4.9
             - generic [ref=f31e155]:
-              - generic [ref=f31e156]: ₹48,000 / person
-              - link "View package →" [ref=f31e157] [cursor=pointer]:
+              - generic [ref=f31e156]: â‚¹48,000 / person
+              - link "View package â†’" [ref=f31e157] [cursor=pointer]:
                 - /url: packages.html
-      - link "See all 9 packages →" [ref=f31e159] [cursor=pointer]:
+      - link "See all 9 packages â†’" [ref=f31e159] [cursor=pointer]:
         - /url: packages.html
     - generic [ref=f31e161]:
       - generic [ref=f31e162]:
@@ -179,19 +179,19 @@
         - heading "Travel with people who care" [level=2] [ref=f31e164]
       - generic [ref=f31e165]:
         - generic [ref=f31e166]:
-          - generic [aria-hidden] [ref=f31e167]: 📈
+          - generic [aria-hidden] [ref=f31e167]: ðŸ“ˆ
           - heading "Honest pricing" [level=3] [ref=f31e168]
           - paragraph [ref=f31e169]: No hidden charges, no surprise add-ons at checkout. What you see is what you pay.
         - generic [ref=f31e170]:
-          - generic [aria-hidden] [ref=f31e171]: 🌍
+          - generic [aria-hidden] [ref=f31e171]: ðŸŒ
           - heading "Real local guides" [level=3] [ref=f31e172]
           - paragraph [ref=f31e173]: Explore with people who grew up there and know the stories behind every street.
         - generic [ref=f31e174]:
-          - generic [aria-hidden] [ref=f31e175]: 🐼
+          - generic [aria-hidden] [ref=f31e175]: ðŸ¼
           - heading "24/7 trip support" [level=3] [ref=f31e176]
           - paragraph [ref=f31e177]: A real human on call before, during and after your trip. Always.
         - generic [ref=f31e178]:
-          - generic [aria-hidden] [ref=f31e179]: ✨
+          - generic [aria-hidden] [ref=f31e179]: âœ¨
           - heading "Tailor-made touches" [level=3] [ref=f31e180]
           - paragraph [ref=f31e181]: Birthdays, anniversaries, quiet corners - we build in the moments that matter to you.
     - generic [ref=f31e183]:
@@ -200,7 +200,7 @@
         - heading "Travellers say it best" [level=2] [ref=f31e186]
       - generic [ref=f31e187]:
         - generic [ref=f31e188]:
-          - generic [ref=f31e189]: ★★★★★
+          - generic [ref=f31e189]: â˜…â˜…â˜…â˜…â˜…
           - paragraph [ref=f31e190]: "\"Marina Bay at night, hawker food by day - every detail was handled. We just enjoyed Singapore.\""
           - generic [ref=f31e191]:
             - generic [ref=f31e192]: AN
@@ -208,7 +208,7 @@
               - strong [ref=f31e194]: Ananya N.
               - text: Singapore city break
         - generic [ref=f31e195]:
-          - generic [ref=f31e196]: ★★★★★
+          - generic [ref=f31e196]: â˜…â˜…â˜…â˜…â˜…
           - paragraph [ref=f31e197]: "\"The shikara morning on Dal Lake was the highlight of our year. Brilliant planning, zero stress.\""
           - generic [ref=f31e198]:
             - generic [ref=f31e199]: RK
@@ -216,7 +216,7 @@
               - strong [ref=f31e201]: Rahul K.
               - text: Kashmir family holiday
         - generic [ref=f31e202]:
-          - generic [ref=f31e203]: ★★★★★
+          - generic [ref=f31e203]: â˜…â˜…â˜…â˜…â˜…
           - paragraph [ref=f31e204]: "\"Trekking to Tungnath felt personal, not packaged. Already planning our next trip with them.\""
           - generic [ref=f31e205]:
             - generic [ref=f31e206]: SM
@@ -240,7 +240,7 @@
         - generic [ref=f31e223]:
           - link "HolidaysFactory" [ref=f31e224] [cursor=pointer]:
             - /url: index.html
-            - generic [aria-hidden] [ref=f31e225]: ✈
+            - generic [aria-hidden] [ref=f31e225]: âœˆ
           - paragraph [ref=f31e227]: Curated holidays, honest prices and travel that feels like you. Made in India, for the curious.
         - generic [ref=f31e228]:
           - heading "Explore" [level=4] [ref=f31e229]
@@ -279,9 +279,9 @@
               - link "hello@holidaysfactory.in" [ref=f31e254] [cursor=pointer]:
                 - /url: mailto:hello@holidaysfactory.in
             - listitem [ref=f31e255]:
-              - link "+91 80000 01234" [ref=f31e256] [cursor=pointer]:
-                - /url: tel:+918000001234
+              - link "+91 93183 86781" [ref=f31e256] [cursor=pointer]:
+                - /url: tel:+919318386781
             - listitem [ref=f31e257]: Mon - Sat, 9am - 7pm IST
       - generic [ref=f31e258]:
-        - generic [ref=f31e259]: © 2026 Holidays Factory. All rights reserved.
+        - generic [ref=f31e259]: Â© 2026 Holidays Factory. All rights reserved.
         - generic [ref=f31e260]: Made for memorable journeys.

@@ -41,9 +41,10 @@
   }
 
   /* Backend first (SQLite via /api), localStorage only as an offline fallback. */
+  const API_BASE = String(window.HF_API_BASE || "").replace(/\/$/, "");
   async function apiPost(endpoint, payload) {
-    if (window.location.protocol === "file:") throw new Error("API unavailable for file:// pages");
-    const response = await fetch(endpoint, {
+    if (window.location.protocol === "file:" && !API_BASE) throw new Error("API unavailable for file:// pages");
+    const response = await fetch(API_BASE + endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)

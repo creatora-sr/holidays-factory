@@ -17,8 +17,9 @@
     return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
   }
 
+  const API_BASE = String(window.HF_API_BASE || "").replace(/\/$/, "");
   async function getJSON(path) {
-    const response = await fetch(path, { headers: token ? { "X-Admin-Token": token } : {} });
+    const response = await fetch(API_BASE + path, { headers: token ? { "X-Admin-Token": token } : {} });
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) throw Object.assign(new Error("Admin token was not accepted"), { unauthorized: true });
     if (!response.ok || !data.ok) throw new Error(data.error || "Request failed");
@@ -79,7 +80,7 @@
     }
     unlockButton.disabled = true;
     try {
-      const response = await fetch("/api/admin/login", {
+      const response = await fetch(API_BASE + "/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })

@@ -1,0 +1,13 @@
+{
+  "name": "holidays-factory",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Holidays Factory website and Node/SQLite backend",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  }
+}

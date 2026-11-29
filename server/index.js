@@ -28,6 +28,8 @@ if (fs.existsSync(envPath)) {
 const dataDir = path.join(root, "data");
 const dbPath = path.join(dataDir, "holidays_factory.db");
 const port = Number(process.argv[2] || process.env.PORT || 4173);
+const host = process.env.HOST || "127.0.0.1";
+const allowedOrigins = new Set(String(process.env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean));
 const MAX_BODY = 1024 * 1024;
 const RATE_LIMIT = 10;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -161,9 +163,17 @@ const publicAssetExt = new Set([".css", ".js", ".svg", ".png", ".jpg", ".jpeg", 
 const publicRootImages = new Set(["aeroplane.png", "bus.png", "logo.png", "bus-game.js"]);
 const rateBuckets = new Map();
 
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) return true;
+  if (allowedOrigins.has(origin)) return true;
+  if (allowedOrigins.has("*")) return true;
+  return false;
+}
+
 function setRequestContext(req, res) {
   const origin = String(req.headers.origin || "");
-  res.corsHeaders = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin)
+  res.corsHeaders = isAllowedOrigin(origin)
     ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" }
     : {};
 }
@@ -395,8 +405,9 @@ http.createServer(async (req, res) => {
       sendJSON(res, status, { ok: false, error: message });
     }
   }
-}).listen(port, "127.0.0.1", () => {
-  console.log(`Holidays Factory backend + database running at http://127.0.0.1:${port}`);
+}).listen(port, host, () => {
+  const shownHost = host === "0.0.0.0" ? "localhost" : host;
+  console.log(`Holidays Factory backend + database running at http://${shownHost}:${port}`);
   console.log(`SQLite database: ${dbPath}`);
   console.log(`Admin token: ${adminToken}`);
   console.log(`Admin token file: ${adminTokenPath}`);
