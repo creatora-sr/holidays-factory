@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Bus Drive â€” a highway bus driving game by Holidays Factory. Drive a big real bus through traffic, honk, pick up passengers at bus stops and collect stars." />
+  <meta name="description" content="Bus Drive — a highway bus driving game by Holidays Factory. Drive a big real bus through traffic, honk, pick up passengers at bus stops and collect stars." />
   <title>National Tour | Holidays Factory</title>
   <link rel="icon" href="assets/favicon.png" type="image/png" />
   <link rel="stylesheet" href="assets/css/style.css" />
@@ -46,9 +46,9 @@
       <!-- Start menu -->
       <div id="busMenu" class="game-overlay" role="dialog" aria-modal="true" aria-label="Bus Drive game menu">
         <div class="game-panel bus-panel">
-          <span class="eyebrow">ðŸšŒ Holidays Factory Â· Highway Driving</span>
+          <span class="eyebrow">🚌 Holidays Factory · Highway Driving</span>
           <h1>Bus Drive</h1>
-          <p class="game-lede">Chalao ek <strong>asli bada bus</strong> highway par! Traffic ke beech se nikalo, horn bajao, stars uthao aur bus stop par ruk kar passengers ko baithao. Har 1.5 km par naya level!</p>
+          <p class="game-lede">Drive a <strong>real full-size bus</strong> on the highway! Weave through traffic, honk the horn, collect stars, and stop at bus stops to pick up passengers. A new level unlocks every 1.5 km!</p>
 
           <div class="bus-hero">
             <img src="bus.png" alt="Big black touring bus on the highway" />
@@ -63,7 +63,7 @@
           <div class="bus-how-item"><span class="bus-how-key"><kbd>C</kbd></span><span>Camera angle change</span></div>
           </div>
 
-          <p class="bus-best">ðŸ† Best score: <strong id="busBest">0</strong></p>
+          <p class="bus-best">🏆 Best score: <strong id="busBest">0</strong></p>
 
           <div class="hero-actions bus-actions">
             <button id="busStartBtn" class="btn btn-primary" type="button">Start Driving &rarr;</button>
@@ -89,21 +89,21 @@
             <div class="hud-stat"><span class="hud-label">Bus</span><strong id="busLives">â¤ï¸â¤ï¸â¤ï¸</strong></div>
           </div>
           <div class="hud-actions">
-            <button id="busStopBtn" class="btn btn-stop btn-sm" type="button" title="Bus stop par ruk kar passengers baithao (B)">ðŸš Stop</button>
-            <button id="busHornBtn" class="btn btn-primary btn-sm" type="button">ðŸ“¢ Honk</button>
-            <button id="busMuteBtn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">ðŸ”Š Sound</button>
-            <button id="busCamBtn" class="btn btn-ghost btn-sm" type="button" title="Camera angle change karo (C)">ðŸ“· Camera</button>
+            <button id="busStopBtn" class="btn btn-stop btn-sm" type="button" title="Stop at the bus stop to pick up passengers (B)">🚏 Stop</button>
+            <button id="busHornBtn" class="btn btn-primary btn-sm" type="button">Honk</button>
+            <button id="busMuteBtn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">Sound</button>
+            <button id="busCamBtn" class="btn btn-ghost btn-sm" type="button" title="Change camera angle (C)">Camera</button>
             <button id="busPauseBtn" class="btn btn-ghost btn-sm" type="button">Pause</button>
           </div>
         </div>
 
         <div class="hud-hint bus-hint">
           <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> steer</span>
-          <span><kbd>&uarr;</kbd> gas Â· <kbd>&darr;</kbd> brake</span>
+          <span><kbd>&uarr;</kbd> gas · <kbd>&darr;</kbd> brake</span>
           <span><kbd>Space</kbd> horn</span>
           <span><kbd>B</kbd> stop &amp; board</span>
-          <span><kbd>P</kbd> pause Â· <kbd>M</kbd> sound Â· <kbd>C</kbd> camera</span>
-          <span>ðŸšŒ Stop par <kbd>B</kbd> dabao â€” passengers chadh jayenge</span>
+          <span><kbd>P</kbd> pause · <kbd>M</kbd> sound · <kbd>C</kbd> camera</span>
+          <span>Press <kbd>B</kbd> at a bus stop to board passengers</span>
         </div>
 
         <!-- Touch controls -->
@@ -138,9 +138,9 @@
       <!-- Game over -->
       <div id="busOver" class="game-overlay hidden">
         <div class="game-panel">
-          <span class="eyebrow" id="busOverEyebrow">ðŸ Trip complete</span>
+          <span class="eyebrow" id="busOverEyebrow">🏁 Trip complete</span>
           <h2 id="busOverTitle">Bus crash ho gaya!</h2>
-          <p class="game-lede" id="busOverText">Bahut accha drive tha â€” dobara try karo!</p>
+          <p class="game-lede" id="busOverText">Bahut accha drive tha — dobara try karo!</p>
           <div class="summary-stats bus-summary">
             <div class="summary-stat"><span class="hud-label">Distance</span><strong id="busOverDist">0.00 km</strong></div>
             <div class="summary-stat"><span class="hud-label">Score</span><strong id="busOverScore">0</strong></div>
