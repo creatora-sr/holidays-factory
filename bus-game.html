@@ -54,8 +54,10 @@
           <div class="bus-how">
             <div class="bus-how-item"><span class="bus-how-key"><kbd>&larr;</kbd><kbd>&rarr;</kbd></span><span>Steer the bus</span></div>
             <div class="bus-how-item"><span class="bus-how-key"><kbd>&uarr;</kbd>/<kbd>&darr;</kbd></span><span>Speed up / brake</span></div>
+            <div class="bus-how-item"><span class="bus-how-key"><kbd>B</kbd></span><span>Stop &amp; board passengers</span></div>
             <div class="bus-how-item"><span class="bus-how-key"><kbd>Space</kbd></span><span>Honk the horn</span></div>
             <div class="bus-how-item"><span class="bus-how-key"><kbd>P</kbd></span><span>Pause game</span></div>
+          <div class="bus-how-item"><span class="bus-how-key"><kbd>C</kbd></span><span>Camera angle change</span></div>
           </div>
 
           <p class="bus-best">🏆 Best score: <strong id="busBest">0</strong></p>
@@ -84,8 +86,10 @@
             <div class="hud-stat"><span class="hud-label">Bus</span><strong id="busLives">❤️❤️❤️</strong></div>
           </div>
           <div class="hud-actions">
+            <button id="busStopBtn" class="btn btn-stop btn-sm" type="button" title="Bus stop par ruk kar passengers baithao (B)">🚏 Stop</button>
             <button id="busHornBtn" class="btn btn-primary btn-sm" type="button">📢 Honk</button>
             <button id="busMuteBtn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">🔊 Sound</button>
+            <button id="busCamBtn" class="btn btn-ghost btn-sm" type="button" title="Camera angle change karo (C)">📷 Camera</button>
             <button id="busPauseBtn" class="btn btn-ghost btn-sm" type="button">Pause</button>
           </div>
         </div>
@@ -94,8 +98,9 @@
           <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> steer</span>
           <span><kbd>&uarr;</kbd> gas · <kbd>&darr;</kbd> brake</span>
           <span><kbd>Space</kbd> horn</span>
-          <span><kbd>P</kbd> pause · <kbd>M</kbd> sound</span>
-          <span>🚌 Release <kbd>&uarr;</kbd> at bus stops to pick passengers</span>
+          <span><kbd>B</kbd> stop &amp; board</span>
+          <span><kbd>P</kbd> pause · <kbd>M</kbd> sound · <kbd>C</kbd> camera</span>
+          <span>🚌 Stop par <kbd>B</kbd> dabao — passengers chadh jayenge</span>
         </div>
 
         <!-- Touch controls -->
@@ -106,6 +111,7 @@
           </div>
           <div class="bus-touch-group">
             <button class="bus-tbtn bus-tbtn-horn" data-key="horn" type="button" aria-label="Honk horn">&#128226;</button>
+            <button class="bus-tbtn bus-tbtn-stop" data-key="stop" type="button" aria-label="Stop at bus stop">&#128652;</button>
             <button class="bus-tbtn bus-tbtn-brake" data-key="brake" type="button" aria-label="Brake">Brake</button>
             <button class="bus-tbtn bus-tbtn-gas" data-key="gas" type="button" aria-label="Accelerate">Gas</button>
           </div>

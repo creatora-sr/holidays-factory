@@ -27,8 +27,11 @@
     pax: $("busPax"),
     lives: $("busLives"),
     horn: $("busHornBtn"),
+    stopBtn: $("busStopBtn"),
     mute: $("busMuteBtn"),
     pauseBtn: $("busPauseBtn"),
+    camBtn: $("busCamBtn"),
+    camLabel: $("busCamLabel"),
     resume: $("busResumeBtn"),
     restart: $("busRestartBtn"),
     pauseMenu: $("busPauseMenuBtn"),
@@ -99,6 +102,9 @@
     carTimer: 0, coinTimer: 0, nextStopZ: 0,
     banner: null, honkCd: 0, best: 0,
     warning: false,
+    camMode: 0,
+    autoStop: null,     // { stop, t } — "Stop & Board" assist
+    stopHint: null,     // nearest bus stop ahead (for the on-screen prompt)
   };
 
   const keys = { left: false, right: false, gas: false, brake: false };
@@ -247,7 +253,7 @@
 
   /* ---------------- THREE: renderer / scene ---------------- */
   let renderer = null, scene = null, camera = null;
-  let busGroup = null, busWheels = [], sunSprite = null;
+  let busGroup = null, busWheels = [], busSeatHeads = [], sunSprite = null;
   const _proj = new THREE.Vector3();
 
   const pools = {
@@ -333,6 +339,8 @@
     busUpper: new THREE.MeshLambertMaterial({ color: 0x14171c }),
     busRoof: new THREE.MeshLambertMaterial({ color: 0x1a1e23 }),
     glass: new THREE.MeshPhongMaterial({ color: 0x0d1a26, shininess: 100, specular: 0x9fd8ff, transparent: true, opacity: 0.92 }),
+    sideGlass: new THREE.MeshPhongMaterial({ color: 0x16242f, shininess: 100, specular: 0x9fd8ff, transparent: true, opacity: 0.7 }),
+    paxHead: new THREE.MeshBasicMaterial({ color: 0xf0c9a0 }),
     red: new THREE.MeshLambertMaterial({ color: 0xc0392b }),
     tyre: new THREE.MeshLambertMaterial({ color: 0x14161a }),
     hub: new THREE.MeshPhongMaterial({ color: 0xb9c2cb, shininess: 70 }),
@@ -886,6 +894,7 @@
     }
     G.state = "playing";
     show(ui.menu, false); show(ui.pause, false); show(ui.over, false); show(ui.hud, true);
+    if (ui.camBtn) ui.camBtn.textContent = "📷 " + cameraMode().label;
     updateHud();
     setEngine();
   }
@@ -1232,28 +1241,65 @@
     for (let i = rings.length - 1; i >= 0; i--) if (rings[i].life <= 0) rings.splice(i, 1);
   }
 
+  const CAM_MODES = [
+    { id: "chase", label: "Chase" },
+    { id: "top", label: "Top" },
+    { id: "side", label: "Side" },
+    { id: "driver", label: "Driver" },
+    { id: "cinematic", label: "Cinema" },
+    { id: "rear", label: "Rear" },
+  ];
   const camPos = new THREE.Vector3(0, 7, 18);
   const camLook = new THREE.Vector3();
+  function cameraMode() { return CAM_MODES[G.camMode % CAM_MODES.length]; }
+  function cycleCamera() {
+    G.camMode = (G.camMode + 1) % CAM_MODES.length;
+    if (ui.camLabel) ui.camLabel.textContent = cameraMode().label;
+    if (ui.camBtn) ui.camBtn.textContent = "📷 " + cameraMode().label;
+  }
   function updateCamera(dt) {
     if (!camera) return;
     const speed01 = G.kmh / MAX_KMH;
-    const tx = G.x * 0.85;
-    const ty = 4.15 + speed01 * 0.35;
-    const tz = G.busZ + 11.5;               // tight chase cam -> the bus looks BIG
+    const mode = cameraMode().id;
+    let tx, ty, tz, lx, ly, lz, fov;
+    if (mode === "chase") {
+      tx = G.x * 0.85; ty = 4.15 + speed01 * 0.35; tz = G.busZ + 11.5;
+      lx = G.x * 0.6; ly = 2.4; lz = G.busZ - 30;
+      fov = 56 + speed01 * 10;
+    } else if (mode === "top") {
+      tx = G.x; ty = 60; tz = G.busZ;
+      lx = G.x; ly = 0; lz = G.busZ;
+      fov = 50;
+    } else if (mode === "side") {
+      tx = G.x + 28; ty = 6; tz = G.busZ;
+      lx = G.x; ly = 2.4; lz = G.busZ;
+      fov = 50;
+    } else if (mode === "driver") {
+      tx = G.x * 0.95; ty = 3.6; tz = G.busZ - 1.5;
+      lx = G.x * 0.6; ly = 2.4; lz = G.busZ - 40;
+      fov = 70;
+    } else if (mode === "cinematic") {
+      tx = G.x + 18; ty = 9; tz = G.busZ + 22;
+      lx = G.x * 0.4; ly = 2.0; lz = G.busZ - 18;
+      fov = 48;
+    } else { // rear
+      tx = G.x * 0.9; ty = 4.5; tz = G.busZ + 14;
+      lx = G.x * 0.6; ly = 2.4; lz = G.busZ + 40;
+      fov = 60;
+    }
     const k = 1 - Math.pow(0.0001, dt);
     camPos.x = lerp(camPos.x, tx, k);
     camPos.y = lerp(camPos.y, ty, k);
-    camPos.z = tz;                          // exact follow, no speed lag
+    camPos.z = lerp(camPos.z, tz, k);
     camera.position.copy(camPos);
-    if (G.shake > 0) {
+    if (G.shake > 0 && mode === "chase") {
       camera.position.x += rand(-1, 1) * G.shake * 0.6;
       camera.position.y += rand(-1, 1) * G.shake * 0.5;
     }
-    camLook.set(G.x * 0.6, 2.4, G.busZ - 30);
+    camLook.set(lx, ly, lz);
     camera.lookAt(camLook);
-    const targetFov = 56 + speed01 * 10;
-    if (Math.abs(camera.fov - targetFov) > 0.05) {
-      camera.fov = lerp(camera.fov, targetFov, Math.min(1, dt * 2));
+    if (Math.abs(camera.fov - fov) > 0.05) {
+      camera.fov = lerp(camera.fov, fov, Math.min(1, dt * 2));
       camera.updateProjectionMatrix();
     }
   }
@@ -1388,6 +1434,7 @@
       else if (G.state === "paused") resumeGame();
     }
     if (c === "KeyM" && !e.repeat) toggleMute();
+  if (c === "KeyC" && !e.repeat && G.state === "playing") cycleCamera();
     if (c === "Enter" && !e.repeat) {
       if (G.state === "menu" || G.state === "over") startGame();
       else if (G.state === "paused") resumeGame();
@@ -1459,6 +1506,7 @@
   if (ui.restart) ui.restart.addEventListener("click", startGame);
   if (ui.resume) ui.resume.addEventListener("click", resumeGame);
   if (ui.pauseBtn) ui.pauseBtn.addEventListener("click", pauseGame);
+  if (ui.camBtn) ui.camBtn.addEventListener("click", cycleCamera);
   if (ui.pauseMenu) ui.pauseMenu.addEventListener("click", toMenu);
   if (ui.overMenu) ui.overMenu.addEventListener("click", toMenu);
   if (ui.horn) ui.horn.addEventListener("click", () => { initAudio(); honk(); });
