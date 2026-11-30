@@ -30,6 +30,9 @@ const dbPath = path.join(dataDir, "holidays_factory.db");
 const port = Number(process.argv[2] || process.env.PORT || 4173);
 const host = process.env.HOST || "127.0.0.1";
 const allowedOrigins = new Set(String(process.env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean));
+const resendApiKey = process.env.RESEND_API_KEY || "";
+const notifyEmail = process.env.NOTIFY_EMAIL || process.env.ADMIN_USERNAME || "";
+const notifyWebhook = process.env.NOTIFY_WEBHOOK_URL || "";
 const MAX_BODY = 1024 * 1024;
 const RATE_LIMIT = 10;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -350,6 +353,42 @@ function validateEnquiry(body) {
   return { record, errors };
 }
 
+async function notifySubmission(kind, record) {
+  const summary = {
+    kind,
+    name: record.name,
+    email: record.email,
+    phone: record.phone,
+    destination: record.destination,
+    message: record.message,
+    created_at: new Date().toISOString()
+  };
+  try {
+    if (notifyWebhook) {
+      await fetch(notifyWebhook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(summary)
+      }).catch(() => {});
+    }
+    if (resendApiKey && notifyEmail) {
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          from: "Holidays Factory <onboarding@resend.dev>",
+          to: [notifyEmail],
+          subject: `New ${kind} from ${record.name || "website"}`,
+          text: Object.entries(summary).map(([k, v]) => `${k}: ${v ?? ""}`).join("\n")
+        })
+      }).catch(() => {});
+    }
+  } catch {}
+}
+
 /* ---------- Routes ---------- */
 async function handleAPI(req, res, url) {
   const route = url.pathname;
@@ -406,6 +445,7 @@ async function handleAPI(req, res, url) {
     if (errors.length) return sendJSON(res, 400, { ok: false, errors });
     const result = db.prepare(`INSERT INTO enquiries (name, email, phone, destination, month, travelers, message, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(record.name, record.email, record.phone, record.destination, record.month, record.travelers, record.message, new Date().toISOString());
+    notifySubmission("enquiry", { ...record, id: Number(result.lastInsertRowid) });
     return sendJSON(res, 201, { ok: true, id: Number(result.lastInsertRowid), message: "Enquiry saved" });
   }
 
@@ -429,6 +469,7 @@ async function handleAPI(req, res, url) {
         record.name, record.email, record.phone, record.currency, record.tripType, record.transport,
         record.departure, record.arrival, record.adults, record.children, record.seniors,
         JSON.stringify(record.stops), new Date().toISOString());
+    notifySubmission("booking", { ...record, id: Number(result.lastInsertRowid) });
     return sendJSON(res, 201, { ok: true, id: Number(result.lastInsertRowid), message: "Booking saved" });
   }
 
