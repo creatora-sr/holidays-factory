@@ -107,34 +107,33 @@
     // 1) Explicitly configured backend base wins.
     if (API_BASE) return postToBackend(API_BASE, endpoint, payload);
 
-    const tasks = [];
-    // 2) Same-origin backend: when the page is served over http(s) with no
-    //    other backend configured, the Holidays Factory API lives on this
-    //    origin (node server/index.js). On static hosting the request 404s /
-    //    405s and we fall through to (3) or reject so callers can go offline.
-    if (window.location.protocol !== "file:" && !FORM_ENDPOINT && !hasSupabase) {
-      tasks.push(
-        postToBackend("", endpoint, payload)
-          .then(r => ({ source: "api", r }))
-          .catch(error => {
-            const status = error && error.status;
-            // real API response from our backend (e.g. 400 validation, 429) -> surface it;
-            // 404/405/501 or no structured response -> no same-origin backend -> offline fallback
-            if (error && error.apiError && status !== 404 && status !== 405 && status !== 501) throw error;
-            throw new Error("No backend configured");
-          })
-      );
-    }
-    // 3) Formspree-style endpoint and Supabase (both, in parallel).
-    if (FORM_ENDPOINT) tasks.push(postFormEndpoint(endpoint, payload).then(r => ({ source: "form", r })));
-    if (hasSupabase) tasks.push(postSupabase(endpoint, payload).then(r => ({ source: "supabase", r })));
-    if (!tasks.length) throw new Error("No backend configured");
+    const onHttp = window.location.protocol !== "file:";
+    // Ordered providers; try in order, FIRST success wins (never double-post).
+    const providers = [];
+    // 2) Same-origin Node backend (node server/index.js): /api/* on this origin.
+    if (onHttp) providers.push({ source: "api", run: () => postToBackend("", endpoint, payload) });
+    // 3) Formspree-style endpoint.
+    if (FORM_ENDPOINT) providers.push({ source: "form", run: () => postFormEndpoint(endpoint, payload) });
+    // 4) Supabase.
+    if (hasSupabase) providers.push({ source: "supabase", run: () => postSupabase(endpoint, payload) });
+    if (!providers.length) throw new Error("No backend configured");
 
-    const results = await Promise.allSettled(tasks);
-    const ok = results.find(x => x.status === "fulfilled");
-    if (ok) return ok.value.r;
-    const firstErr = results.find(x => x.status === "rejected");
-    throw (firstErr && firstErr.reason) || new Error("Submission failed");
+    let lastError = null;
+    for (const provider of providers) {
+      try {
+        const r = await provider.run();
+        return { source: provider.source, ...r };
+      } catch (error) {
+        lastError = error;
+        const status = error && error.status;
+        const structured = Boolean(error && error.apiError);
+        // "no backend here" (404/405/501, network, CSP, no API) -> try next provider;
+        // a real rejection from a working backend (400/429…) -> surface it, don't double-post.
+        const noBackend = status === 404 || status === 405 || status === 501 || !structured;
+        if (!noBackend) throw error;
+      }
+    }
+    throw lastError || new Error("No backend configured"); // caller -> offline localStorage fallback
   }
 
   /* Expose for standalone page scripts (e.g. bookings.js). */

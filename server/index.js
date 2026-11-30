@@ -162,13 +162,17 @@ const securityHeaders = {
   "Referrer-Policy": "no-referrer",
   "X-Frame-Options": "DENY"
 };
+/* CSP connect-src also allows the configured Supabase project origin. */
+let SUPABASE_ORIGIN = "";
+try { SUPABASE_ORIGIN = new URL(String(process.env.HF_SUPABASE_URL || "https://snulpkbgujcltzhlxmaf.supabase.co")).origin; } catch { SUPABASE_ORIGIN = ""; }
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' " + (SUPABASE_ORIGIN || "").trim(),
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'"

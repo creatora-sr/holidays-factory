@@ -9,7 +9,9 @@ window.HF_FORM_ENDPOINT = window.HF_FORM_ENDPOINT || ""; // e.g. "https://formsp
 window.HF_SUPABASE_URL = window.HF_SUPABASE_URL || "https://snulpkbgujcltzhlxmaf.supabase.co";
 window.HF_SUPABASE_ANON_KEY = window.HF_SUPABASE_ANON_KEY || "sb_publishable_2yxaK-wZuR1j_BvrngIY8w_ULzwKrGR";
 
-// 4) Static admin login fallback (used when no Node backend is configured).
-// For real security, use the Node backend with .env credentials.
+// 4) Admin login. Real security: use the Node backend (POST /api/admin/login)
+//    with ADMIN_USERNAME / ADMIN_PASSWORD in the server-side .env (gitignored).
+//    NOTHING secret is committed in client JS. window.HF_ADMIN_EMAIL is only a
+//    non-secret UI hint for the email field; a static admin password is NOT shipped.
 window.HF_ADMIN_EMAIL = window.HF_ADMIN_EMAIL || "holidaysfactory26@gmail.com";
-window.HF_ADMIN_PASSWORD = window.HF_ADMIN_PASSWORD || "hodlidays@2026#factory";
+window.HF_ADMIN_PASSWORD = window.HF_ADMIN_PASSWORD || ""; // intentionally empty; never commit a password

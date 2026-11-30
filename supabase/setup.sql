@@ -48,3 +48,33 @@ create policy "public read enquiries" on public.enquiries
 drop policy if exists "public read subscribers" on public.subscribers;
 create policy "public read subscribers" on public.subscribers
   for select to anon using (true);
+
+-- Booking requests (bookings.html form -> POST /api/bookings OR /rest/v1/bookings).
+create table if not exists public.bookings (
+  id bigint generated always as identity primary key,
+  name text,
+  email text,
+  phone text,
+  currency text default 'INR',
+  "tripType" text default 'single',
+  transport text default 'flight',
+  departure text,
+  arrival text,
+  adults integer default 2,
+  children integer default 0,
+  seniors integer default 0,
+  stops jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+grant select, insert on public.bookings to anon;
+grant usage, select on sequence public.bookings_id_seq to anon;
+alter table public.bookings enable row level security;
+
+drop policy if exists "public insert bookings" on public.bookings;
+create policy "public insert bookings" on public.bookings
+  for insert to anon with check (true);
+
+drop policy if exists "public read bookings" on public.bookings;
+create policy "public read bookings" on public.bookings
+  for select to anon using (true);

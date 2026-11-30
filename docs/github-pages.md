@@ -1,40 +1,33 @@
 # GitHub Pages Deployment — Holidays Factory
 
-## What Pages will host
+GitHub Pages serves the **static front end only**: all `.html`, `assets/**`, `.nojekyll`. It does **not** run `server/index.js`, so there is **no same-origin `/api/*`** on a Pages URL.
 
-GitHub Pages serves the **static front end only**:
+## Two ways to publish
 
-- `index.html`, `destinations.html`, `packages.html`, `about.html`, `contact.html`
-- `assets/css/style.css`, `assets/js/main.js`, all nine local photos, logo/favicon and the bundled Harlow Solid Italic font
+### A) Static site + Supabase backend (works on Pages)
 
-It does **not** run `server/index.js`, so `/api/*` is not available on a Pages URL.
+1. **Create Supabase tables/RLS:** run `supabase/setup.sql` in your Supabase SQL Editor. It creates `enquiries`, `subscribers`, **and `bookings`**, grants `anon` insert/select, enables Row Level Security + public policies. **(If your project predates the `bookings` change, re-run `supabase/setup.sql`.)** Consider removing the `public read …` policies and reading admin data via a service-role server instead.
+2. **Set frontend config** in `assets/js/config.js`: `HF_SUPABASE_URL`, `HF_SUPABASE_ANON_KEY` (publishable anon key; RLS protects data). **No admin password is committed** (`window.HF_ADMIN_PASSWORD=""`).
+3. **Pages:** repo **Settings → Pages → Deploy from a branch → `main` / root `/`**; `.nojekyll` already present. Pages URL e.g. `https://creatora-sr.github.io/holidays-factory/`.
+4. **Forms** (`apiPost`, ordered, first success, no double-post): same-origin Node (absent on Pages → skipped) → `HF_FORM_ENDPOINT` (Formspree) → **Supabase**; offline `localStorage` fallback (`hf_enquiries`/`hf_subscribers`/`hf_bookings`).
+   - Contact/enquiry → Supabase `enquiries`; newsletter → `subscribers`; **booking → `bookings`** (table from `setup.sql`). 
+   - **No CSP is added by Pages**, so Supabase `connect-src` isn't blocked. (If you serve via the Node backend, it adds `connect-src` incl. Supabase.)
+5. **Admin:** `admin.html` reads Supabase. Login uses `POST /api/admin/login` when a Node backend exists; otherwise a **static fallback only if a deployment explicitly sets `window.HF_ADMIN_EMAIL` + `window.HF_ADMIN_PASSWORD`** (not committed). **For real admin security use the Node backend (`/api/admin/login` + `X-Admin-Token`).** `admin.html` is noindexed.
 
-## What still works on Pages
+### B) Node backend (fully verified here; best for admin + no Supabase)
 
-- Navigation, responsive layouts, quick planner, package filters, chips and dialog.
-- Newsletter and enquiry forms validate locally and fall back to `localStorage` with an explicit *“Saved on this device (offline mode)”* message when the API returns `404` or is unreachable.
-- All copy and destination imagery.
+Host `node server/index.js` (**Node ≥24**, `node:sqlite`, persistent disk). Serve frontend + `/api/*`. See **`docs/PUBLISHING.md`**. On Node you don't need Supabase; set `HF_API_BASE` to your API origin. **This path was verified end-to-end: contact/enquiry + newsletter + booking → SQLite, admin → Node, 36/36 + 12/12.** 
 
-## What will not work on Pages
+## What works on Pages (static)
 
-- SQLite persistence, the admin dashboard and `GET /api/health`.
-- Cross-device form sync — records stay in the visitor's browser.
+- Navigation, responsive layouts, quick planner, package filters/chips/dialog, FAQ.
+- Newsletter + enquiry + **booking** validate locally; with Supabase configured they persist; otherwise offline `localStorage` fallback with explicit device-only message.
+- All copy + local images; email `holidaysfactory26@gmail.com`.
 
-For the full experience run locally:
+## What needs a backend
 
-```powershell
-node server/index.js
-# http://127.0.0.1:4173/
-```
+- **Node-only:** SQLite persistence (`node server/index.js`), `/api/admin/login`, `X-Admin-Token`, `GET /api/*`, `/api/health`. 
+- **Supabase path** needs `supabase/setup.sql` applied + RLS; admin reads need Supabase policies (or service-role server).
 
-## Publishing steps (after the PR is merged)
-
-1. Repository → **Settings** → **Pages**.
-2. **Build and deployment** → Source: **Deploy from a branch**.
-3. Branch: `main`, folder: `/ (root)` → **Save**.
-4. Optional: add an empty `.nojekyll` file at the repository root so all files are copied verbatim.
-5. Pages URL: `https://creatora-sr.github.io/holidays-factory/`
-
-## Privacy note
-
-`admin.html` is included in the repository but is useless without the backend. It is noindexed and prompts for a token. If you prefer, delete it from the Pages deployment only (keep it locally) by adding `admin.html` to a `.pagesignore`-style workflow — not required for this demo.
+## CSP note
+Node backend sends `default-src 'self'; script-src 'self'; connect-src 'self' <Supabase origin> …`. If forms use a separate API origin (`HF_API_BASE`) or Formspree/Supabase on the Node server, ensure `connect-src` allows it. Pages adds no CSP.

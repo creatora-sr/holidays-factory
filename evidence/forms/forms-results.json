@@ -1,0 +1,207 @@
+{
+  "runAt": "2026-11-30T06:25:19.360Z",
+  "base": "http://127.0.0.1:4173",
+  "testData": {
+    "contactEmail": "e2e.contact.1796019902825@example.com",
+    "newsletterEmail": "e2e.newsletter.1796019902825@example.com",
+    "newsletterEmail2": "e2e.newsletter.bookings.1796019902825@example.com",
+    "bookingEmail": "e2e.booking.1796019902825@example.com"
+  },
+  "total": 36,
+  "passed": 36,
+  "failed": 0,
+  "before": {
+    "enquiries": 51,
+    "subscribers": 47,
+    "bookings": 7
+  },
+  "after": {
+    "enquiries": 52,
+    "subscribers": 49,
+    "bookings": 9
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "results": [
+    {
+      "id": "CONTACT-01 form present",
+      "status": "PASS",
+      "detail": "selector #enquiryForm"
+    },
+    {
+      "id": "CONTACT-02 newsletter present on contact page",
+      "status": "PASS",
+      "detail": "selector #newsletterForm"
+    },
+    {
+      "id": "CONTACT-03 empty submit blocked",
+      "status": "PASS",
+      "detail": "{\"errors\":[\"Please enter your name.\",\"Please enter a valid email address.\",\"Please choose a destination.\",\"Please tell us about your trip.\",\"Please accept the consent checkbox.\"],\"statusClass\":\"form-status error\",\"statusText\":\"Please fix the highlighted fields and try again.\",\"stored\":0}"
+    },
+    {
+      "id": "CONTACT-04 no API call on invalid",
+      "status": "PASS",
+      "detail": "POST count unchanged"
+    },
+    {
+      "id": "CONTACT-05 invalid email blocked",
+      "status": "PASS",
+      "detail": "{\"err\":\"Please enter a valid email address.\",\"statusClass\":\"form-status error\"}"
+    },
+    {
+      "id": "CONTACT-06 valid submit saved via API",
+      "status": "PASS",
+      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Enquiry #52 is saved in our system. A travel designer will contact you within 24 hours.\",\"nameAfterReset\":\"\",\"source\":\"api\"}"
+    },
+    {
+      "id": "CONTACT-07 form reset after success",
+      "status": "PASS",
+      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Enquiry #52 is saved in our system. A travel designer will contact you within 24 hours.\",\"nameAfterReset\":\"\",\"source\":\"api\"}"
+    },
+    {
+      "id": "CONTACT-08 toast shown",
+      "status": "PASS",
+      "detail": "toast=\"Enquiry submitted successfully\""
+    },
+    {
+      "id": "CONTACT-09 persisted in SQLite",
+      "status": "PASS",
+      "detail": "{\"id\":52,\"name\":\"E2E Traveller\",\"email\":\"e2e.contact.1796019902825@example.com\",\"phone\":\"+91 98765 43210\",\"destination\":\"Singapore\",\"month\":\"December\",\"travelers\":3,\"message\":\"Two adults plus one child, 5 nights in December, honeymoon style\",\"created_at\":\"2026-11-30T06:25:08.481Z\"}"
+    },
+    {
+      "id": "CONTACT-10 admin API read-back",
+      "status": "PASS",
+      "detail": "{\"ok\":true,\"count\":1,\"items\":[{\"id\":52,\"name\":\"E2E Traveller\",\"email\":\"e2e.contact.1796019902825@example.com\",\"phone\":\"+91 98765 43210\",\"destination\":\"Singapore\",\"month\":\"December\",\"travelers\":3,\"message\":\"Two adults plus one child, 5 nights in December, honeymoon style\",\"created_at\":\"2026-11-30T06:25:08.481Z\"}]}"
+    },
+    {
+      "id": "NEWS-01 invalid email blocked",
+      "status": "PASS",
+      "detail": "Enter a valid email address."
+    },
+    {
+      "id": "NEWS-02 subscribed via API",
+      "status": "PASS",
+      "detail": "{\"toast\":\"You're on the list! Watch your inbox for travel ideas.\",\"value\":\"\",\"source\":\"api\"}"
+    },
+    {
+      "id": "NEWS-03 persisted in SQLite",
+      "status": "PASS",
+      "detail": "{\"id\":72,\"email\":\"e2e.newsletter.1796019902825@example.com\",\"created_at\":\"2026-11-30T06:25:09.964Z\"}"
+    },
+    {
+      "id": "NEWS-04 duplicate handled",
+      "status": "PASS",
+      "detail": "toast=\"You're already on the list!\" rows=1"
+    },
+    {
+      "id": "NEWS-05 admin API read-back",
+      "status": "PASS",
+      "detail": "count=48"
+    },
+    {
+      "id": "BOOK-01 form present",
+      "status": "PASS",
+      "detail": "selector #bookingForm"
+    },
+    {
+      "id": "BOOK-02 novalidate + status",
+      "status": "PASS",
+      "detail": "form-status + novalidate"
+    },
+    {
+      "id": "BOOK-03 contact fields",
+      "status": "PASS",
+      "detail": "name+email"
+    },
+    {
+      "id": "BOOK-04 multi-city default stop",
+      "status": "PASS",
+      "detail": "count=1"
+    },
+    {
+      "id": "BOOK-05 newsletter on bookings page",
+      "status": "PASS",
+      "detail": "selector #newsletterForm"
+    },
+    {
+      "id": "BOOK-06 empty submit blocked",
+      "status": "PASS",
+      "detail": "{\"nameErr\":\"Please enter your name.\",\"emailErr\":\"Please enter a valid email address.\",\"statusClass\":\"form-status error\",\"statusText\":\"Please fix the highlighted fields and try again.\"}"
+    },
+    {
+      "id": "BOOK-07 no native page reload",
+      "status": "PASS",
+      "detail": "url=http://127.0.0.1:4173/bookings.html"
+    },
+    {
+      "id": "BOOK-08 no API call when invalid",
+      "status": "PASS",
+      "detail": "POST count unchanged"
+    },
+    {
+      "id": "BOOK-09 invalid email blocked",
+      "status": "PASS",
+      "detail": "Please enter a valid email address."
+    },
+    {
+      "id": "BOOK-10 booking saved via API",
+      "status": "PASS",
+      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Booking request #8 is saved in our system. A travel designer will confirm your booking and pricing.\",\"source\":\"api\",\"nameAfterReset\":\"\"}"
+    },
+    {
+      "id": "BOOK-11 form reset after success",
+      "status": "PASS",
+      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Booking request #8 is saved in our system. A travel designer will confirm your booking and pricing.\",\"source\":\"api\",\"nameAfterReset\":\"\"}"
+    },
+    {
+      "id": "BOOK-12 persisted in SQLite",
+      "status": "PASS",
+      "detail": "{\"id\":8,\"name\":\"Ria Booking\",\"email\":\"e2e.booking.1796019902825@example.com\",\"phone\":\"+91 93183 86781\",\"currency\":\"INR\",\"trip_type\":\"single\",\"transport\":\"flight\",\"departure\":\"DEL\",\"arrival\":\"SIN\",\"adults\":2,\"children\":1,\"seniors\":0,\"stops\":\"[]\",\"created_at\":\"2026-11-30T06:25:14.431Z\"}"
+    },
+    {
+      "id": "BOOK-13 admin API read-back",
+      "status": "PASS",
+      "detail": "count=8"
+    },
+    {
+      "id": "BOOK-14 multi-city add stop",
+      "status": "PASS",
+      "detail": "before=1 after=2"
+    },
+    {
+      "id": "BOOK-15 multi-city persisted",
+      "status": "PASS",
+      "detail": "{\"id\":9,\"name\":\"Multi City Traveller\",\"email\":\"e2e.multi.1796019902825@example.com\",\"phone\":\"\",\"currency\":\"INR\",\"trip_type\":\"multi\",\"transport\":\"flight\",\"departure\":\"DEL\",\"arrival\":\"SIN\",\"adults\":2,\"children\":0,\"seniors\":0,\"stops\":\"[\\\"Dubai\\\",\\\"Bangkok\\\"]\",\"created_at\":\"2026-11-30T06:25:17.003Z\"}"
+    },
+    {
+      "id": "NEWS-06 bookings-page newsletter persisted",
+      "status": "PASS",
+      "detail": "rows=1"
+    },
+    {
+      "id": "BOOK-16 server validation 400",
+      "status": "PASS",
+      "detail": "status=400 {\"ok\":false,\"errors\":[\"name must be at least 2 characters\",\"email must be valid\",\"departure is required\",\"arrival is required\"]}"
+    },
+    {
+      "id": "BOOK-17 admin gate 401",
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "id": "META-01 no console errors",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "id": "META-02 no page errors",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "id": "META-03 counts increased",
+      "status": "PASS",
+      "detail": "before={\"enquiries\":51,\"subscribers\":47,\"bookings\":7} after={\"enquiries\":52,\"subscribers\":49,\"bookings\":9}"
+    }
+  ]
+}
