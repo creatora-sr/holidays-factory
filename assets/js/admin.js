@@ -130,43 +130,57 @@
     gateError.textContent = message || "";
   }
 
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem("hf_admin_cache") || "null"); } catch { return null; }
+  }
+  function writeCache(data) {
+    try { localStorage.setItem("hf_admin_cache", JSON.stringify(data)); } catch {}
+  }
+  function renderFromData(data) {
+    const counts = (data && data.counts) || {};
+    $("#statEnquiries").textContent = counts.enquiries ?? 0;
+    $("#statSubscribers").textContent = counts.subscribers ?? 0;
+    $("#statPackages").textContent = counts.packages ?? "-";
+    $("#statDestinations").textContent = counts.destinations ?? "-";
+    enquiries = Array.isArray(data?.enquiries) ? data.enquiries : [];
+    subscribers = Array.isArray(data?.subscribers) ? data.subscribers : [];
+    renderEnquiries();
+    renderSubscribers();
+  }
+
   async function load() {
     const error = $("#adminError");
     error.style.display = "none";
+    const cached = readCache();
+    if (cached) renderFromData(cached);
+
     if (!useBackend) {
       const readLocal = key => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } };
-      const localEnquiries = readLocal("hf_enquiries").map((r, i) => ({ id: i + 1, created_at: r.createdAt, ...r }));
-      const localSubscribers = readLocal("hf_subscribers").map((r, i) => ({ id: i + 1, created_at: r.createdAt, ...r }));
-      $("#statEnquiries").textContent = String(localEnquiries.length);
-      $("#statSubscribers").textContent = String(localSubscribers.length);
-      $("#statPackages").textContent = "-";
-      $("#statDestinations").textContent = "-";
-      enquiries = localEnquiries.reverse();
-      subscribers = localSubscribers.reverse();
-      renderEnquiries();
-      renderSubscribers();
+      const localEnquiries = readLocal("hf_enquiries").map((r, i) => ({ id: i + 1, created_at: r.createdAt, ...r })).reverse();
+      const localSubscribers = readLocal("hf_subscribers").map((r, i) => ({ id: i + 1, created_at: r.createdAt, ...r })).reverse();
+      renderFromData({ counts: { enquiries: localEnquiries.length, subscribers: localSubscribers.length, packages: "-", destinations: "-" }, enquiries: localEnquiries, subscribers: localSubscribers });
       error.style.display = "block";
       error.textContent = "Showing browser-local demo data. For real multi-device data, set HF_API_BASE or Supabase config in assets/js/config.js.";
       return;
     }
+
     try {
       const [health, enquiriesRes, subscribersRes] = await Promise.all([
         getJSON("/api/health"), getJSON("/api/enquiries"), getJSON("/api/subscribers")
       ]);
-      const counts = health.counts || {};
-      $("#statEnquiries").textContent = counts.enquiries ?? 0;
-      $("#statSubscribers").textContent = counts.subscribers ?? 0;
-      $("#statPackages").textContent = counts.packages ?? "-";
-      $("#statDestinations").textContent = counts.destinations ?? "-";
-
-      enquiries = Array.isArray(enquiriesRes.items) ? enquiriesRes.items : [];
-      subscribers = Array.isArray(subscribersRes.items) ? subscribersRes.items : [];
-      renderEnquiries();
-      renderSubscribers();
+      const data = {
+        counts: health.counts || {},
+        enquiries: Array.isArray(enquiriesRes.items) ? enquiriesRes.items : [],
+        subscribers: Array.isArray(subscribersRes.items) ? subscribersRes.items : []
+      };
+      renderFromData(data);
+      writeCache(data);
     } catch (problem) {
       if (problem.unauthorized) return lockDashboard("Your session expired. Sign in again.");
-      error.style.display = "block";
-      error.textContent = "Could not load data: " + problem.message;
+      if (!cached) {
+        error.style.display = "block";
+        error.textContent = "Could not load data: " + problem.message;
+      }
     }
   }
 
