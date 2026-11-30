@@ -26,6 +26,7 @@ git commit -m "Forms working + publish prep: contact/enquiry, newsletter, bookin
 git push origin main
 ```
 - `.env`, `data/*.db`, `data/admin-token.txt`, `node_modules`, `dist`, scratch are gitignored. **Do not commit secrets.**
+- **Pushing `.github/workflows/pages.yml` requires a GitHub token with `workflow` scope.** Current `gh` token has `gist, read:org, repo`. Run `gh auth refresh -h github.com -s workflow` then push. (Code push itself works with `repo`.) `pages.yml` builds a **clean `dist`** (only public site + assets + `.nojekyll`, no `server/`, `.env`, `data`, `evidence`) — safer than enabling Pages from a raw branch root.
 - **Rotate** any secret that ever touched the repo (`hodlidays@2026#factory`, old `ADMIN_TOKEN`, Supabase key, etc.). Local `.env` `ADMIN_PASSWORD`/`ADMIN_TOKEN` were rotated; history still contains old values → rotate server-side.
 
 ## 2) Secrets / environment  **[MANUAL]**
