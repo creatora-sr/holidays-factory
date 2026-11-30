@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contact Holidays Factory. Tell us your dates and we'll design a holiday around you — free, no obligation." />
+  <title>Contact | Holidays Factory</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/js/config.js?v=20261130"></script>
+  <script src="assets/js/main.js?v=20261130" defer></script>
+  <script src="assets/js/services.js?v=20261130" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Holidays Factory home"><img class="brand-logo" src="assets/images/logo.webp" alt="Holidays Factory" /></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary navigation">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="destinations.html" data-nav="destinations">Destinations</a>
+        <a href="packages.html" data-nav="packages">Holiday Packages</a>
+        <a href="bookings.html" data-nav="bookings">Booking</a><a href="about.html" data-nav="about">About Us</a>
+        <a href="contact.html" data-nav="contact" aria-current="page">Contact</a>
+      </nav>
+      <a class="btn btn-primary btn-sm nav-cta" href="#enquiryForm">Plan My Trip</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> / Contact</div>
+        <span class="eyebrow">Free trip advice, no strings</span>
+        <h1>Let's plan something good</h1>
+        <p>Tell us roughly where and when. A real travel designer will call you within 24 hours with ideas and an honest price.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container contact-grid">
+        <aside class="contact-aside">
+          <div class="info-card">
+            <div class="feature-icon" aria-hidden="true">&#128242;</div>
+            <h3>Call us</h3>
+            <p><a href="tel:+919318386781">+91 93183 86781</a><br />Mon - Sat, 9am - 7pm IST</p>
+          </div>
+          <div class="info-card">
+            <div class="feature-icon" aria-hidden="true">&#9993;</div>
+            <h3>Email us</h3>
+            <p><a href="mailto:holidaysfactory26@gmail.com">holidaysfactory26@gmail.com</a><br />We reply within one working day.</p>
+          </div>
+          <div class="info-card">
+            <div class="feature-icon" aria-hidden="true">&#128205;</div>
+            <h3>Visit us</h3>
+            <p>42, 2nd Floor, Sea View Road<br />Bandra West, Mumbai 400050</p>
+          </div>
+        </aside>
+
+        <div class="form-card">
+          <span class="eyebrow">Enquiry form</span>
+          <h2 style="font-size:1.9rem">Design my holiday</h2>
+          <form id="enquiryForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="enquiryName">Full name *</label>
+                <input type="text" id="enquiryName" name="name" autocomplete="name" aria-describedby="nameError" />
+                <span class="field-error" id="nameError" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="enquiryEmail">Email address *</label>
+                <input type="email" id="enquiryEmail" name="email" autocomplete="email" aria-describedby="emailError" />
+                <span class="field-error" id="emailError" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="enquiryPhone">Phone number</label>
+                <input type="tel" id="enquiryPhone" name="phone" autocomplete="tel" placeholder="+91 98765 43210" />
+                <span class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="enquiryDestination">Destination *</label>
+                <select id="enquiryDestination" name="destination" aria-describedby="destinationError">
+                  <option value="">Choose a place</option>
+                  <optgroup label="International">
+                    <option value="Singapore">Singapore</option>
+                    <option value="Malaysia">Malaysia</option>
+                    <option value="Dubai">Dubai</option>
+                    <option value="Thailand">Thailand</option>
+                  </optgroup>
+                  <optgroup label="Domestic">
+                    <option value="Manali & Kasol">Manali &amp; Kasol</option>
+                    <option value="Dharamshala & McLeodGanj">Dharamshala &amp; McLeodGanj</option>
+                    <option value="Shimla">Shimla</option>
+                    <option value="Jibi Tungnath">Jibi Tungnath</option>
+                    <option value="Kashmir">Kashmir</option>
+                  </optgroup>
+                  <option value="Not sure yet">Not sure yet</option>
+                </select>
+                <span class="field-error" id="destinationError" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="enquiryMonth">Preferred month</label>
+                <select id="enquiryMonth" name="month">
+                  <option value="">Flexible</option>
+                  <option value="October">October</option>
+                  <option value="November">November</option>
+                  <option value="December">December</option>
+                  <option value="January">January</option>
+                  <option value="February">February</option>
+                  <option value="March">March</option>
+                </select>
+                <span class="field-error"></span>
+              </div>
+              <div class="field">
+                <label for="enquiryTravelers">Travelers</label>
+                <input type="number" id="enquiryTravelers" name="travelers" min="1" max="20" value="2" />
+                <span class="field-error"></span>
+              </div>
+              <div class="field full">
+                <label for="enquiryMessage">Tell us about your trip *</label>
+                <textarea id="enquiryMessage" name="message" placeholder="Dates, must-haves, who's travelling..." aria-describedby="messageError"></textarea>
+                <span class="field-error" id="messageError" aria-live="polite"></span>
+              </div>
+              <div class="field full">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="enquiryConsent" name="consent" />
+                  <span>I agree to be contacted about my enquiry and accept the privacy policy. *</span>
+                </label>
+                <span class="field-error" id="consentError" aria-live="polite"></span>
+              </div>
+              <div class="full">
+                <button class="btn btn-primary" type="submit">Send my enquiry &rarr;</button>
+              </div>
+            </div>
+          </form>
+          <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="faq">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Before you write</span><h2>Frequently asked questions</h2></div>
+        <div class="faq">
+          <details><summary>Does an enquiry cost anything?</summary><p>No. Planning advice and itinerary suggestions are completely free. You only pay once you decide to book.</p></details>
+          <details><summary>How quickly will I hear back?</summary><p>Within 24 hours, and usually much sooner. Include a phone number if you'd prefer a call.</p></details>
+          <details><summary>Can you help with visas and flights?</summary><p>Yes. We can arrange flights, visas, insurance and transfers as part of your package or separately.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="newsletter" aria-labelledby="newsletterHeading">
+      <div class="container">
+        <div><h2 id="newsletterHeading">Good trips land in inboxes</h2><p>Deals, guides and fresh ideas. One email a month, no noise.</p></div>
+        <form class="newsletter-form" id="newsletterForm" novalidate>
+          <div class="field"><label class="sr-only" for="newsletterEmail">Email address</label><input type="email" id="newsletterEmail" placeholder="Your email address" aria-describedby="newsletterError" /><span class="field-error" id="newsletterError" aria-live="polite"></span></div>
+          <button class="btn btn-primary" type="submit">Subscribe</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><a class="brand" href="index.html"><img class="brand-logo" src="assets/images/logo.webp" alt="Holidays Factory" /></a><p style="margin-top:14px">Curated holidays, honest prices and travel that feels like you. Made in India, for the curious.</p></div>
+        <div><h4>Explore</h4><ul><li><a href="destinations.html">Destinations</a></li><li><a href="packages.html">Holiday packages</a></li><li><a href="bookings.html">My Bookings</a></li><li><a href="packages.html?destination=Singapore">Singapore holidays</a></li><li><a href="packages.html?destination=Kashmir">Kashmir holidays</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="about.html">About us</a></li><li><a href="about.html#values">Our values</a></li><li><a href="contact.html">Contact</a></li><li><a href="contact.html#faq">FAQs</a></li></ul></div>
+        <div><h4>Say hello</h4><ul><li><a href="mailto:holidaysfactory26@gmail.com">holidaysfactory26@gmail.com</a></li><li><a href="tel:+919318386781">+91 93183 86781</a></li><li>Mon - Sat, 9am - 7pm IST</li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>&copy; <span id="year">2026</span> Holidays Factory. All rights reserved.</span><span>Made for memorable journeys.</span></div>
+    </div>
+  </footer>
+</body>
+</html>

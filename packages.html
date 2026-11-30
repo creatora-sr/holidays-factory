@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Browse nine Holidays Factory holiday packages across Singapore, Malaysia, Dubai, Thailand and five Indian Himalayan destinations. Filter by place, duration and budget." />
+  <title>Holiday Packages | Holidays Factory</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/js/config.js?v=20261130"></script>
+  <script src="assets/js/main.js?v=20261130" defer></script>
+  <script src="assets/js/services.js?v=20261130" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Holidays Factory home"><img class="brand-logo" src="assets/images/logo.webp" alt="Holidays Factory" /></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary navigation">
+        <a href="index.html" data-nav="home">Home</a>
+        <a href="destinations.html" data-nav="destinations">Destinations</a>
+        <a href="packages.html" data-nav="packages" aria-current="page">Holiday Packages</a>
+        <a href="bookings.html" data-nav="bookings">Booking</a><a href="about.html" data-nav="about">About Us</a>
+        <a href="contact.html" data-nav="contact">Contact</a>
+      </nav>
+      <a class="btn btn-primary btn-sm nav-cta" href="contact.html">Plan My Trip</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb"><a href="index.html">Home</a> / Holiday Packages</div>
+        <span class="eyebrow">Nine itineraries, nine favourite places</span>
+        <h1>Holiday packages</h1>
+        <p>City breaks in Singapore, Malaysia, Dubai and Thailand, or Himalayan time in Manali &amp; Kasol, Dharamshala, Shimla, Tungnath and Kashmir.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <form class="filter-bar" id="packageFilters" aria-label="Filter holiday packages">
+          <div class="field">
+            <label for="filterDestination">Destination</label>
+            <select id="filterDestination">
+              <option value="all">All destinations</option>
+              <optgroup label="International">
+                <option value="Singapore">Singapore</option>
+                <option value="Malaysia">Malaysia</option>
+                <option value="Dubai">Dubai</option>
+                <option value="Thailand">Thailand</option>
+              </optgroup>
+              <optgroup label="Domestic">
+                <option value="Manali & Kasol">Manali &amp; Kasol</option>
+                <option value="Dharamshala & McLeodGanj">Dharamshala &amp; McLeodGanj</option>
+                <option value="Shimla">Shimla</option>
+                <option value="Jibi Tungnath">Jibi Tungnath</option>
+                <option value="Kashmir">Kashmir</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterDuration">Duration</label>
+            <select id="filterDuration">
+              <option value="all">Any duration</option>
+              <option value="short">Up to 5 days</option>
+              <option value="week">6 - 8 days</option>
+              <option value="long">9+ days</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filterBudget">Budget</label>
+            <select id="filterBudget">
+              <option value="all">Any budget</option>
+              <option value="under50">Under &#8377;50,000</option>
+              <option value="50to90">&#8377;50,000 - &#8377;90,000</option>
+              <option value="above90">Above &#8377;90,000</option>
+            </select>
+          </div>
+          <button class="btn btn-outline" type="reset" id="resetFilters">Reset filters</button>
+        </form>
+
+        <div class="chips" role="group" aria-label="Filter by trip style">
+          <button type="button" class="chip active" data-type="all">All trips</button>
+          <button type="button" class="chip" data-type="city">City breaks</button>
+          <button type="button" class="chip" data-type="beach">Beach &amp; islands</button>
+          <button type="button" class="chip" data-type="mountain">Mountains</button>
+          <button type="button" class="chip" data-type="heritage">Culture</button>
+        </div>
+
+        <div class="travel-route" id="routeMap" data-mode="all">
+          <span class="route-origin">📍 New Delhi</span>
+          <div class="route-track" id="routeTrack" aria-hidden="true">
+            <svg class="route-svg" viewBox="0 0 600 60" preserveAspectRatio="none" focusable="false">
+              <path id="routePathBus" class="route-path route-path-bus" d="M0 44 C 90 44 120 22 210 25 S 340 50 420 41 S 520 25 600 35" />
+              <path id="routePathFlight" class="route-path route-path-flight" d="M0 50 C 105 50 130 12 280 12 C 430 12 455 50 600 50" />
+              <path id="routeTrailFlight" class="route-trail" d="M0 50 C 105 50 130 12 280 12 C 430 12 455 50 600 50" />
+            </svg>
+            <span class="route-vehicle" id="routeVehicle"></span>
+          </div>
+          <span class="route-destination" id="routeDestination">Select a destination</span>
+        </div>
+
+        <div class="filter-summary">
+          <strong id="packageCount" aria-live="polite">9 holidays found</strong>
+          <span id="plannerNote">Prices are per person on twin sharing</span>
+          <span class="travel-mode" id="travelMode" data-mode="all" role="status" aria-live="polite">Choose a destination for travel mode</span>
+        </div>
+
+        <div class="grid-3" id="packageGrid">
+          <article class="package-card" data-destination="Singapore" data-days="5" data-price="72000" data-type="city"
+                   data-title="Singapore City Break" data-price-label="&#8377;72,000 / person"
+                   data-summary="Five days of skyline views, garden walks and the best hawker courts in the city."
+                   data-iconic="Marina Bay Sands · Gardens by the Bay · Sentosa"
+                   data-includes="Airport transfers|4 nights city hotel|Daily breakfast|Gardens by the Bay tickets|Hawker food walk">
+            <div class="card-media"><span class="tag">Bestseller</span><img src="assets/images/singapore.jpg" alt="Singapore Marina Bay skyline" loading="lazy" /></div>
+            <div class="card-body"><h3>Singapore City Break</h3><p>Skyline views, garden walks and the best hawker courts in the city.</p><div class="meta"><span>&#9201; 5 days</span><span class="rating">&#9733; 4.8</span></div><div class="card-foot"><span class="price">&#8377;72,000 <small>/ person</small></span><button type="button" class="text-link details-btn">Details &rarr;</button></div></div>
+          </article>
+          <article class="package-card" data-destination="Malaysia" data-days="6" data-price="68000" data-type="city"
+                   data-title="Malaysia Highlights" data-price-label="&#8377;68,000 / person"
+                   data-summary="Kuala Lumpur, Penang and a cool hill-station overnight."
+                   data-iconic="Petronas Twin Towers · Batu Caves · George Town"
+                   data-includes="Airport transfers|5 nights stays|Daily breakfast|Petronas observation deck|George Town food trail">
+            <div class="card-media"><span class="tag">Culture</span><img src="assets/images/malaysia.jpg" alt="Petronas Twin Towers in Kuala Lumpur" loading="lazy" /></div>
+            <div class="card-body"><h3>Malaysia Highlights</h3><p>Twin towers, Batu Caves and a street-food trail through George Town.</p><div class="meta"><span>&#9201; 6 days</span><span class="rating">&#9733; 4.7</span></div><div class="card-foot"><span class="price">&#8377;68,000 <small>/ person</small></span><button type="button" class="text-link details-btn">Details &rarr;</button></div></div>
+          </article>
+          <article class="package-card" data-destination="Dubai" data-days="6" data-price="76000" data-type="city"
+                   data-title="Dubai City Lights" data-price-label="&#8377;76,000 / person"
+                   data-summary="Burj Khalifa views, golden souks and a desert safari under the stars."
+                   data-iconic="Burj Khalifa · Desert safari · Dubai Marina"
+                   data-includes="Return flights|5 nights city hotel|Daily breakfast|Desert safari with dinner|Burj Khalifa entry">
+            <div class="card-media"><span class="tag">City break</span><img src="assets/images/dubai.jpg" alt="Dubai skyline with Burj Khalifa" loading="lazy" /></div>
+            <div class="card-body"><h3>Dubai City Lights</h3><p>Desert dunes, skyline views and a full day getting lost in the souks.</p><div class="meta"><span>&#9201; 6 days</span><span class="rating">&#9733; 4.7</span></div><div class="card-foot"><span class="price">&#8377;76,000 <small>/ person</small></span><button type="button" class="text-link details-btn">Details &rarr;</button></div></div>
+          </article>
+          <article class="package-card" data-destination="Thailand" data-days="7" data-price="58000" data-type="beach"
+                   data-title="Thailand Escape" data-price-label="&#8377;58,000 / person"
+                   data-summary="Bangkok temples, a night market and three easy island days."
+                   data-iconic="Wat Arun · Phi Phi Islands · Chatuchak Market"
+                   data-includes="Return flights|6 nights stays|Daily breakfast|Bangkok temple tour|Phi Phi island day">
+            <div class="card-media"><span class="tag">Islands</span><img src="assets/images/thailand.jpg" alt="Wat Arun temple in Bangkok" loading="lazy" /></div>
+            <div class="card-body"><h3>Thailand Escape</h3><p>Golden temples, island hopping and markets after dark.</p><div class="meta"><span>&#9201; 7 days</span><span class="rating">&#9733; 4.8</span></div><div class="card-foot"><span class="price">&#8377;58,000 <small>/ person</small></span><button type="button" class="text-link details-btn">Details &rarr;</button></div></div>
+          </article>
+          <article class="package-card" data-destination="Manali & Kasol" data-days="7" data-price="34500" data-type="mountain"
+                   data-title="Manali &amp; Kasol Himalaya" data-price-label="&#8377;34,500 / person"
+                   data-summary="Rohtang roads, Parvati Valley cafes and a star-filled riverside night."
+                   data-iconic="Rohtang Pass · Parvati Valley · Kasol cafes"
+                   data-includes="Delhi transfers|6 nights stays|Daily breakfast|Rohtang valley day trip|Parvati Valley walk">
+            <div class="card-media"><span class="tag">Bestseller</span><img src="assets/images/manali-kasol.jpg" alt="Mountain valley in Manali" loading="lazy" /></div>
+            <div class="card-body"><h3>Manali &amp; Kasol Himalaya</h3><p>Pine trails, river cafes and snow-capped mornings in Himachal.</p><div class="meta"><span>&#9201; 7 days</span><span class="rating">&#9733; 4.9</span></div><div class="card-foot"><span class="price">&#8377;34,500 <small>/ person</small></span><button type="button" class="text-link details-btn">Details &rarr;</button></div></div>
+          </article>
+          <article class="package-card" data-destination="Dharamshala & McLeodGanj" data-days="6" data-price="29500" data-type="heritage"
+                   data-title="Dharamshala &amp; McLeodGanj" data-price-label="&#8377;29,500 / person"
+                   data-summary="Monastery mornings, Tibetan markets and a sunrise trek to Triund."
+                   data-iconic="Dalai Lama Temple · Triund · Tibetan markets"
+                   data-includes="Delhi transfers|5 nights stays|Daily breakfast|Temple and monastery visit|Triund guided trek">
+            <div class="card-media"><span class="tag">Culture</span><img src="assets/images/dharamshala.jpg" alt="Namgyal Monastery in Dharamshala" loading="lazy" /></div>
+            <div class="card-body"><h3>Dharamshala &amp; McLeodGanj</h3><p>Tibetan culture, monastery mornings and trails above the clouds.</p><div class="meta"><span>&#9201; 6 days</span><span class="rating">&#9733; 4.8</span></div><div class="card-foot"><span class="price">&#8377;29,500 <small>/ person</small></span><button type="button" class="text-link details-btn">Details &rarr;</button></div></div>
+          </article>
+          <article class="package-card" data-destination="Shimla" data-days="4" data-price="21000" data-type="mountain"
+                   data-title="Shimla Hill Escape" data-price-label="&#8377;21,000 / person"
+                   data-summary="A quick hill reset with the toy train, Mall Road and ridge sunsets."
+                   data-iconic="Kalka-Shimla toy train · Mall Road · The Ridge"
+                   data-includes="Delhi transfers|3 nights stay|Daily breakfast|Toy train segment|Ridge evening walk">
+            <div class="card-media"><span class="tag">Quick trip</span><img src="assets/images/shimla.jpg" alt="Panoramic view of Shimla hills" loading="lazy" /></div>
+            <div class="card-body"><h3>Shimla Hill Escape</h3><p>Colonial lanes, ridge walks and a toy train through the hills.</p><div class="meta"><span>&#9201; 4 days</span><span class="rating">&#9733; 4.6</span></div><div class="card-foot"><span class="price">&#8377;21,000 <small>/ person</small></span><button type="button" class="text-link details-btn">Details &rarr;</button></div></div>
+          </article>
+          <article class="package-card" data-destination="Jibi Tungnath" data-days="5" data-price="26000" data-type="mountain"
+                   data-title="Jibi Tungnath Trek" data-price-label="&#8377;26,000 / person"
+                   data-summary="Trek to the world's highest Shiva temple and on to Chandrashila for sunrise."
+                   data-iconic="Tungnath Temple · Chandrashila peak · Deoria Tal"
+                   data-includes="Delhi transfers|4 nights stays|Meals on trek|Guided Tungnath trek|Chandrashila sunrise">
+            <div class="card-media"><span class="tag">Adventure</span><img src="assets/images/tungnath.jpg" alt="Tungnath temple in the Himalayas" loading="lazy" /></div>
+            <div class="card-body"><h3>Jibi Tungnath Trek</h3><p>A high-altitude temple trek with Himalayan views at every turn.</p><div class="meta"><span>&#9201; 5 days</span><span class="rating">&#9733; 4.9</span></div><div class="card-foot"><span class="price">&#8377;26,000 <small>/ person</small></span><button type="button" class="text-link details-btn">Details &rarr;</button></div></div>
+          </article>
+          <article class="package-card" data-destination="Kashmir" data-days="8" data-price="48000" data-type="mountain"
+                   data-title="Kashmir Paradise" data-price-label="&#8377;48,000 / person"
+                   data-summary="Shikara mornings on Dal Lake, Gulmarg gondola rides and Pahalgam valleys."
+                   data-iconic="Dal Lake · Gulmarg gondola · Pahalgam"
+                   data-includes="Airport transfers|7 nights stays|Daily breakfast|Shikara ride|Gulmarg gondola">
+            <div class="card-media"><span class="tag">Bestseller</span><img src="assets/images/kashmir.jpg" alt="Dal Lake in Srinagar, Kashmir" loading="lazy" /></div>
+            <div class="card-body"><h3>Kashmir Paradise</h3><p>Houseboats, snow peaks and green valleys framed by the Himalayas.</p><div class="meta"><span>&#9201; 8 days</span><span class="rating">&#9733; 4.9</span></div><div class="card-foot"><span class="price">&#8377;48,000 <small>/ person</small></span><button type="button" class="text-link details-btn">Details &rarr;</button></div></div>
+          </article>
+        </div>
+
+        <div class="empty-state" id="noPackages" role="status">
+          <h3>No holidays match those filters</h3>
+          <p>Try a different destination, duration or budget - or ask us to build something just for you.</p>
+          <a class="btn btn-outline" href="contact.html">Ask for a custom trip</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="faq">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Good to know</span><h2>Questions, answered</h2></div>
+        <div class="faq">
+          <details><summary>Do the prices include flights?</summary><p>Prices are per person on twin sharing and include the items listed under each package's Details panel. International packages include return flights; Himalayan packages list Delhi transfers separately. We'll confirm everything in writing before you pay.</p></details>
+          <details><summary>Can I customise a package?</summary><p>Absolutely. Add nights, swap a stay, change the pace - tell a travel designer what you want and we'll rebuild the itinerary with an updated price.</p></details>
+          <details><summary>What is the cancellation policy?</summary><p>Free cancellation up to 30 days before departure. Between 30 and 10 days, 25% of the package cost applies; within 10 days, 50%. Supplier-specific rules are always shared upfront.</p></details>
+          <details><summary>How do I book?</summary><p>Send an enquiry with your dates and we'll call you within 24 hours to confirm availability, hold the itinerary and share the payment link.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="newsletter" aria-labelledby="newsletterHeading">
+      <div class="container">
+        <div><h2 id="newsletterHeading">Good trips land in inboxes</h2><p>Deals, guides and fresh ideas. One email a month, no noise.</p></div>
+        <form class="newsletter-form" id="newsletterForm" novalidate>
+          <div class="field"><label class="sr-only" for="newsletterEmail">Email address</label><input type="email" id="newsletterEmail" placeholder="Your email address" aria-describedby="newsletterError" /><span class="field-error" id="newsletterError" aria-live="polite"></span></div>
+          <button class="btn btn-primary" type="submit">Subscribe</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="packageDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-body">
+      <div class="dialog-head"><div><span class="eyebrow">What's included</span><h2 id="dialogTitle">Package</h2></div><button type="button" class="dialog-close" id="dialogClose" aria-label="Close dialog">&times;</button></div>
+      <p id="dialogSummary" style="color:var(--muted)"></p>
+      <p class="iconic" id="dialogIconic"></p>
+      <ul class="dialog-list" id="dialogList"></ul>
+      <p class="price" id="dialogPrice"></p>
+      <a class="btn btn-primary" href="contact.html" style="margin-top:18px">Enquire about this trip &rarr;</a>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><a class="brand" href="index.html"><img class="brand-logo" src="assets/images/logo.webp" alt="Holidays Factory" /></a><p style="margin-top:14px">Curated holidays, honest prices and travel that feels like you. Made in India, for the curious.</p></div>
+        <div><h4>Explore</h4><ul><li><a href="destinations.html">Destinations</a></li><li><a href="packages.html">Holiday packages</a></li><li><a href="bookings.html">My Bookings</a></li><li><a href="packages.html?destination=Singapore">Singapore holidays</a></li><li><a href="packages.html?destination=Kashmir">Kashmir holidays</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="about.html">About us</a></li><li><a href="about.html#values">Our values</a></li><li><a href="contact.html">Contact</a></li><li><a href="contact.html#faq">FAQs</a></li></ul></div>
+        <div><h4>Say hello</h4><ul><li><a href="mailto:holidaysfactory26@gmail.com">holidaysfactory26@gmail.com</a></li><li><a href="tel:+919318386781">+91 93183 86781</a></li><li>Mon - Sat, 9am - 7pm IST</li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>&copy; <span id="year">2026</span> Holidays Factory. All rights reserved.</span><span>Made for memorable journeys.</span></div>
+    </div>
+  </footer>
+</body>
+</html>

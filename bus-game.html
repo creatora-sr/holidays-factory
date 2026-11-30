@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bus Drive — a highway bus driving game by Holidays Factory. Drive a big real bus through traffic, honk, pick up passengers at bus stops and collect stars." />
+  <title>National Tour | Holidays Factory</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/game.css" />
+  <link rel="stylesheet" href="assets/css/bus-game.css" />
+  <script src="assets/js/config.js?v=20261130"></script>
+  <script src="assets/js/main.js?v=20261130" defer></script>
+  <script src="assets/js/three.min.js"></script>
+  <script src="assets/js/bus-game.js?v=20261130" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Holidays Factory home"><img class="brand-logo" src="assets/images/logo.webp" alt="Holidays Factory" /></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
+      <nav class="primary-nav" id="primaryNav">
+        <a href="index.html">Home</a>
+        <a href="destinations.html">Destinations</a>
+        <a href="packages.html">Holiday Packages</a>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact</a>
+        <a href="bus-game.html">National Tour</a>
+        <a href="game.html">International Tour</a>
+      </nav>
+      <a class="btn btn-primary btn-sm nav-cta" href="contact.html">Plan My Trip</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="game-shell bus-shell">
+      <div id="busRoot">
+        <canvas id="busCanvas" aria-label="Bus driving game screen" role="img">
+          Your browser does not support the canvas element needed for the Bus Drive game.
+        </canvas>
+        <canvas id="busFx" aria-hidden="true"></canvas>
+      </div>
+
+      <noscript><p class="bus-noscript">JavaScript is required for Bus Drive.</p></noscript>
+
+      <!-- Start menu -->
+      <div id="busMenu" class="game-overlay" role="dialog" aria-modal="true" aria-label="Bus Drive game menu">
+        <div class="game-panel bus-panel">
+          <span class="eyebrow">🚌 Holidays Factory · Highway Driving</span>
+          <h1>Bus Drive</h1>
+          <p class="game-lede">Drive a <strong>real full-size bus</strong> on the highway! Weave through traffic, honk the horn, collect stars, and stop at bus stops to pick up passengers. A new level unlocks every 1.5 km!</p>
+
+          <div class="bus-hero">
+            <img src="bus.png" alt="Big black touring bus on the highway" />
+          </div>
+
+          <div class="bus-how">
+            <div class="bus-how-item"><span class="bus-how-key"><kbd>&larr;</kbd><kbd>&rarr;</kbd></span><span>Steer the bus</span></div>
+            <div class="bus-how-item"><span class="bus-how-key"><kbd>&uarr;</kbd>/<kbd>&darr;</kbd></span><span>Speed up / brake</span></div>
+            <div class="bus-how-item"><span class="bus-how-key"><kbd>B</kbd></span><span>Stop &amp; board passengers</span></div>
+            <div class="bus-how-item"><span class="bus-how-key"><kbd>Space</kbd></span><span>Honk the horn</span></div>
+            <div class="bus-how-item"><span class="bus-how-key"><kbd>P</kbd></span><span>Pause game</span></div>
+          <div class="bus-how-item"><span class="bus-how-key"><kbd>C</kbd></span><span>Camera angle change</span></div>
+          </div>
+
+          <p class="bus-best">🏆 Best score: <strong id="busBest">0</strong></p>
+
+          <div class="hero-actions bus-actions">
+            <button id="busStartBtn" class="btn btn-primary" type="button">Start Driving &rarr;</button>
+            <a class="btn btn-outline" href="game.html">Play Flight Log</a>
+            <a class="btn btn-ghost" href="index.html">&larr; Back to Holidays Factory</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-game HUD -->
+      <div id="busHud" class="game-overlay game-hud bus-hud hidden">
+        <div class="hud-top bus-hud-top">
+          <div class="hud-block">
+            <span class="hud-label">Level</span>
+            <strong id="busLevel">1</strong>
+          </div>
+          <div class="hud-stats">
+            <div class="hud-stat"><span class="hud-label">Speed</span><strong id="busKmh">0 km/h</strong></div>
+            <div class="hud-stat"><span class="hud-label">Distance</span><strong id="busDist">0.00 km</strong></div>
+            <div class="hud-stat"><span class="hud-label">Score</span><strong id="busScore">0</strong></div>
+            <div class="hud-stat"><span class="hud-label">Stars</span><strong id="busCoins">0</strong></div>
+            <div class="hud-stat"><span class="hud-label">Passengers</span><strong id="busPax">0</strong></div>
+            <div class="hud-stat"><span class="hud-label">Bus</span><strong id="busLives">❤️❤️❤️</strong></div>
+          </div>
+          <div class="hud-actions">
+            <button id="busStopBtn" class="btn btn-stop btn-sm" type="button" title="Stop at the bus stop to pick up passengers (B)">🚏 Stop</button>
+            <button id="busHornBtn" class="btn btn-primary btn-sm" type="button">Honk</button>
+            <button id="busMuteBtn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false">Sound</button>
+            <button id="busCamBtn" class="btn btn-ghost btn-sm" type="button" title="Change camera angle (C)">Camera</button>
+            <button id="busPauseBtn" class="btn btn-ghost btn-sm" type="button">Pause</button>
+          </div>
+        </div>
+
+        <div class="hud-hint bus-hint">
+          <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> steer</span>
+          <span><kbd>&uarr;</kbd> gas · <kbd>&darr;</kbd> brake</span>
+          <span><kbd>Space</kbd> horn</span>
+          <span><kbd>B</kbd> stop &amp; board</span>
+          <span><kbd>P</kbd> pause · <kbd>M</kbd> sound · <kbd>C</kbd> camera</span>
+          <span>Press <kbd>B</kbd> at a bus stop to board passengers</span>
+        </div>
+
+        <!-- Touch controls -->
+        <div class="bus-touch" id="busTouch">
+          <div class="bus-touch-group">
+            <button class="bus-tbtn" data-key="left" type="button" aria-label="Steer left">&#9664;</button>
+            <button class="bus-tbtn" data-key="right" type="button" aria-label="Steer right">&#9654;</button>
+          </div>
+          <div class="bus-touch-group">
+            <button class="bus-tbtn bus-tbtn-horn" data-key="horn" type="button" aria-label="Honk horn">&#128226;</button>
+            <button class="bus-tbtn bus-tbtn-stop" data-key="stop" type="button" aria-label="Stop at bus stop">&#128652;</button>
+            <button class="bus-tbtn bus-tbtn-brake" data-key="brake" type="button" aria-label="Brake">Brake</button>
+            <button class="bus-tbtn bus-tbtn-gas" data-key="gas" type="button" aria-label="Accelerate">Gas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause -->
+      <div id="busPause" class="game-overlay hidden">
+        <div class="game-panel">
+          <span class="eyebrow">⏸ Break time</span>
+          <h2>Game Paused</h2>
+          <p class="game-lede">The bus is parked on the side. When you're ready, drive again!</p>
+          <div class="hero-actions">
+            <button id="busResumeBtn" class="btn btn-primary" type="button">Resume Driving</button>
+            <button id="busRestartBtn" class="btn btn-outline" type="button">Restart</button>
+            <button id="busPauseMenuBtn" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game over -->
+      <div id="busOver" class="game-overlay hidden">
+        <div class="game-panel">
+          <span class="eyebrow" id="busOverEyebrow">🏁 Trip complete</span>
+          <h2 id="busOverTitle">Bus crashed!</h2>
+          <p class="game-lede" id="busOverText">Good drive — try again!</p>
+          <div class="summary-stats bus-summary">
+            <div class="summary-stat"><span class="hud-label">Distance</span><strong id="busOverDist">0.00 km</strong></div>
+            <div class="summary-stat"><span class="hud-label">Score</span><strong id="busOverScore">0</strong></div>
+            <div class="summary-stat"><span class="hud-label">Stars</span><strong id="busOverCoins">0</strong></div>
+            <div class="summary-stat"><span class="hud-label">Passengers</span><strong id="busOverPax">0</strong></div>
+            <div class="summary-stat"><span class="hud-label">Level reached</span><strong id="busOverLevel">1</strong></div>
+            <div class="summary-stat"><span class="hud-label">Best score</span><strong id="busOverBest">0</strong></div>
+          </div>
+          <div class="hero-actions">
+            <button id="busAgainBtn" class="btn btn-primary" type="button">Drive Again</button>
+            <button id="busOverMenuBtn" class="btn btn-outline" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><a class="brand" href="index.html"><img class="brand-logo" src="assets/images/logo.webp" alt="Holidays Factory" /></a><p style="margin-top:14px">Curated holidays, honest prices and travel that feels like you. Made in India, for the curious.</p></div>
+        <div><h4>Explore</h4><ul><li><a href="destinations.html">Destinations</a></li><li><a href="packages.html">Holiday Packages</a></li><li><a href="bookings.html">My Bookings</a></li><li><a href="bus-game.html">Bus Drive game</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="about.html">About us</a></li><li><a href="about.html#values">Our values</a></li><li><a href="contact.html">Contact</a></li><li><a href="contact.html#faq">FAQs</a></li></ul></div>
+        <div><h4>Say hello</h4><ul><li><a href="mailto:holidaysfactory26@gmail.com">holidaysfactory26@gmail.com</a></li><li><a href="tel:+919318386781">+91 93183 86781</a></li><li>Mon - Sat, 9am - 7pm IST</li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>&copy; <span id="year">2026</span> Holidays Factory. All rights reserved.</span><span>Made for memorable journeys.</span></div>
+    </div>
+  </footer>
+</body>
+</html>
