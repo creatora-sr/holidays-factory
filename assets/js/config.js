@@ -8,3 +8,8 @@ window.HF_FORM_ENDPOINT = window.HF_FORM_ENDPOINT || ""; // e.g. "https://formsp
 // 3) Supabase for storing enquiries/subscribers data (optional, works with static site).
 window.HF_SUPABASE_URL = window.HF_SUPABASE_URL || ""; // e.g. "https://xyzcompany.supabase.co"
 window.HF_SUPABASE_ANON_KEY = window.HF_SUPABASE_ANON_KEY || ""; // public anon key only
+
+// 4) Static admin login fallback (used when no Node backend is configured).
+// For real security, use the Node backend with .env credentials.
+window.HF_ADMIN_EMAIL = window.HF_ADMIN_EMAIL || "admin@holidaysfactory.in";
+window.HF_ADMIN_PASSWORD = window.HF_ADMIN_PASSWORD || "Holidays@2026#Factory";

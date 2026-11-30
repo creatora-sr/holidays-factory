@@ -152,10 +152,24 @@
 
   async function unlock() {
     gateError.textContent = "";
-    if (!API_BASE && hasSupabase) { showDashboard(); return; }
     const username = userInput.value.trim();
     const password = passwordInput.value;
-    if (!username || !password) { gateError.textContent = "Enter both username and password."; return; }
+    if (!username || !password) { gateError.textContent = "Enter both email and password."; return; }
+
+    if (!API_BASE) {
+      const adminEmail = String(window.HF_ADMIN_EMAIL || "").trim();
+      const adminPassword = String(window.HF_ADMIN_PASSWORD || "");
+      if (adminEmail && adminPassword && username === adminEmail && password === adminPassword) {
+        sessionStorage.setItem("hf_admin_token", "local-admin");
+        token = "local-admin";
+        passwordInput.value = "";
+        showDashboard();
+      } else {
+        gateError.textContent = "Invalid email or password.";
+      }
+      return;
+    }
+
     unlockButton.disabled = true;
     try {
       const response = await fetch(API_BASE + "/api/admin/login", {
@@ -192,6 +206,6 @@
   $("#year").textContent = String(new Date().getFullYear());
   setSource();
 
-  if (token || (!API_BASE && hasSupabase)) showDashboard();
+  if (token) showDashboard();
   else { gate.hidden = false; content.hidden = true; }
 })();
