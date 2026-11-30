@@ -1,6 +1,4 @@
-/* Demo admin dashboard — reads private data from the Holidays Factory REST API.
-   Sign in with username + password from .env to receive the per-run API token;
-   the token is kept in sessionStorage only, never in localStorage. */
+/* Admin dashboard — reads private data from Node backend or Supabase. */
 (function () {
   "use strict";
   const $ = selector => document.querySelector(selector);
@@ -11,7 +9,14 @@
   const passwordInput = $("#adminPassword");
   const gateError = $("#adminGateError");
   const unlockButton = $("#unlockAdmin");
+  const logoutButton = $("#logoutAdmin");
+  const searchInput = $("#enquirySearch");
+  const exportEnquiriesBtn = $("#exportEnquiries");
+  const exportSubscribersBtn = $("#exportSubscribers");
+  const sourceLabel = $("#adminSource");
   let token = sessionStorage.getItem("hf_admin_token") || "";
+  let enquiries = [];
+  let subscribers = [];
 
   function escapeHTML(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -21,6 +26,13 @@
   const SUPABASE_URL = String(window.HF_SUPABASE_URL || "").replace(/\/$/, "");
   const SUPABASE_ANON_KEY = String(window.HF_SUPABASE_ANON_KEY || "").trim();
   const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+  function setSource() {
+    if (!sourceLabel) return;
+    if (API_BASE) sourceLabel.textContent = "Node backend";
+    else if (hasSupabase) sourceLabel.textContent = "Supabase";
+    else sourceLabel.textContent = "Not configured";
+  }
 
   async function getJSON(path) {
     if (!API_BASE && hasSupabase) {
@@ -50,12 +62,58 @@
 
   function formatDate(value) {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+    return Number.isNaN(date.getTime()) ? String(value || "") : date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function downloadCSV(filename, rows) {
+    const esc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const csv = rows.map(r => r.map(esc).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function renderEnquiries() {
+    const q = String(searchInput?.value || "").trim().toLowerCase();
+    const filtered = !q ? enquiries : enquiries.filter(row =>
+      [row.name, row.email, row.phone, row.destination, row.message].some(v => String(v || "").toLowerCase().includes(q))
+    );
+    const tbody = $("#enquiryRows");
+    const count = $("#enquiryCount");
+    if (count) count.textContent = String(filtered.length);
+    tbody.innerHTML = filtered.length
+      ? filtered.map(row => `<tr>
+          <td>${escapeHTML(row.id)}</td>
+          <td>${escapeHTML(row.name)}</td>
+          <td>${escapeHTML(row.email)}</td>
+          <td>${escapeHTML(row.phone || "-")}</td>
+          <td>${escapeHTML(row.destination || "-")}</td>
+          <td>${Number(row.travelers) || 0}</td>
+          <td>${escapeHTML(row.message)}</td>
+          <td>${escapeHTML(formatDate(row.created_at))}</td>
+        </tr>`).join("")
+      : '<tr><td colspan="8">No enquiries found.</td></tr>';
+  }
+
+  function renderSubscribers() {
+    const tbody = $("#subscriberRows");
+    const count = $("#subscriberCount");
+    if (count) count.textContent = String(subscribers.length);
+    tbody.innerHTML = subscribers.length
+      ? subscribers.map(row => `<tr><td>${escapeHTML(row.id)}</td><td>${escapeHTML(row.email)}</td><td>${escapeHTML(formatDate(row.created_at))}</td></tr>`).join("")
+      : '<tr><td colspan="3">No subscribers yet.</td></tr>';
   }
 
   function showDashboard() {
     gate.hidden = true;
     content.hidden = false;
+    if (logoutButton) logoutButton.hidden = false;
+    setSource();
     load();
   }
 
@@ -64,6 +122,7 @@
     token = "";
     content.hidden = true;
     gate.hidden = false;
+    if (logoutButton) logoutButton.hidden = true;
     gateError.textContent = message || "";
   }
 
@@ -71,22 +130,21 @@
     const error = $("#adminError");
     error.style.display = "none";
     try {
-      const [health, enquiries, subscribers] = await Promise.all([
+      const [health, enquiriesRes, subscribersRes] = await Promise.all([
         getJSON("/api/health"), getJSON("/api/enquiries"), getJSON("/api/subscribers")
       ]);
-      const counts = health.counts;
-      const values = [counts.enquiries, counts.subscribers, counts.packages, counts.destinations];
-      $("#adminStats").querySelectorAll("strong").forEach((node, index) => { node.textContent = values[index]; });
+      const counts = health.counts || {};
+      $("#statEnquiries").textContent = counts.enquiries ?? 0;
+      $("#statSubscribers").textContent = counts.subscribers ?? 0;
+      $("#statPackages").textContent = counts.packages ?? "-";
+      $("#statDestinations").textContent = counts.destinations ?? "-";
 
-      $("#enquiryRows").innerHTML = enquiries.items.length
-        ? enquiries.items.map(row => `<tr><td>${row.id}</td><td>${escapeHTML(row.name)}</td><td>${escapeHTML(row.email)}</td><td>${escapeHTML(row.destination)}</td><td>${Number(row.travelers) || 0}</td><td>${escapeHTML(row.message)}</td><td>${escapeHTML(formatDate(row.created_at))}</td></tr>`).join("")
-        : '<tr><td colspan="7">No enquiries yet. Submit the contact form to see one here.</td></tr>';
-
-      $("#subscriberRows").innerHTML = subscribers.items.length
-        ? subscribers.items.map(row => `<tr><td>${row.id}</td><td>${escapeHTML(row.email)}</td><td>${escapeHTML(formatDate(row.created_at))}</td></tr>`).join("")
-        : '<tr><td colspan="3">No subscribers yet.</td></tr>';
+      enquiries = Array.isArray(enquiriesRes.items) ? enquiriesRes.items : [];
+      subscribers = Array.isArray(subscribersRes.items) ? subscribersRes.items : [];
+      renderEnquiries();
+      renderSubscribers();
     } catch (problem) {
-      if (problem.unauthorized) return lockDashboard("Your session expired. Sign in again with the credentials from .env.");
+      if (problem.unauthorized) return lockDashboard("Your session expired. Sign in again.");
       error.style.display = "block";
       error.textContent = "Could not load data: " + problem.message + (API_BASE || hasSupabase ? "" : ". Set HF_API_BASE or Supabase config in assets/js/config.js.");
     }
@@ -94,16 +152,10 @@
 
   async function unlock() {
     gateError.textContent = "";
-    if (!API_BASE && hasSupabase) {
-      showDashboard();
-      return;
-    }
+    if (!API_BASE && hasSupabase) { showDashboard(); return; }
     const username = userInput.value.trim();
     const password = passwordInput.value;
-    if (!username || !password) {
-      gateError.textContent = "Enter both username and password.";
-      return;
-    }
+    if (!username || !password) { gateError.textContent = "Enter both username and password."; return; }
     unlockButton.disabled = true;
     try {
       const response = await fetch(API_BASE + "/api/admin/login", {
@@ -125,19 +177,21 @@
   }
 
   unlockButton.addEventListener("click", unlock);
-  [userInput, passwordInput].forEach(input => {
-    input.addEventListener("keydown", event => {
-      if (event.key === "Enter") unlock();
-    });
+  [userInput, passwordInput].forEach(input => input?.addEventListener("keydown", e => { if (e.key === "Enter") unlock(); }));
+  $("#refreshAdmin")?.addEventListener("click", load);
+  logoutButton?.addEventListener("click", () => lockDashboard("Logged out."));
+  searchInput?.addEventListener("input", renderEnquiries);
+  exportEnquiriesBtn?.addEventListener("click", () => {
+    const rows = [["ID","Name","Email","Phone","Destination","Travelers","Message","Received"], ...enquiries.map(r => [r.id,r.name,r.email,r.phone,r.destination,r.travelers,r.message,r.created_at])];
+    downloadCSV("enquiries.csv", rows);
   });
-
-  $("#refreshAdmin").addEventListener("click", load);
+  exportSubscribersBtn?.addEventListener("click", () => {
+    const rows = [["ID","Email","Subscribed"], ...subscribers.map(r => [r.id,r.email,r.created_at])];
+    downloadCSV("subscribers.csv", rows);
+  });
   $("#year").textContent = String(new Date().getFullYear());
+  setSource();
 
-  if (token || (!API_BASE && hasSupabase)) {
-    showDashboard();
-  } else {
-    gate.hidden = false;
-    content.hidden = true;
-  }
+  if (token || (!API_BASE && hasSupabase)) showDashboard();
+  else { gate.hidden = false; content.hidden = true; }
 })();

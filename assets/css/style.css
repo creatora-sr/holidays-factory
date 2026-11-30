@@ -281,6 +281,14 @@ dialog::backdrop { background: rgba(11,31,58,.6); backdrop-filter: blur(3px); }
 .admin-table td { padding: 13px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .admin-table tr:last-child td { border-bottom: 0; }
 .admin-table td:nth-child(6) { max-width: 280px; }
+.admin-toolbar { display: flex; gap: 12px; justify-content: space-between; align-items: center; margin: 26px 0 14px; flex-wrap: wrap; }
+.admin-toolbar-left { flex: 1; min-width: 240px; }
+.admin-toolbar-right { display: flex; gap: 10px; flex-wrap: wrap; }
+.admin-search { width: 100%; max-width: 420px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.admin-search:focus { outline: 2px solid rgba(15,124,134,.18); border-color: var(--teal); }
+.admin-block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.admin-block-head h2 { font-size: 1.6rem; margin: 0; }
+.admin-count { background: #e7f4f4; color: var(--teal); font-size: .78rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {

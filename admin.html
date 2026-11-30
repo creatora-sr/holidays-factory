@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex" />
-  <title>Admin | Holidays Factory</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Admin Panel | Holidays Factory</title>
   <link rel="icon" href="assets/favicon.png" type="image/png" />
   <link rel="stylesheet" href="assets/css/style.css" />
   <script src="assets/js/config.js"></script>
@@ -13,9 +13,12 @@
 <body>
   <header class="site-header">
     <div class="container nav-wrap">
-      <a class="brand" href="index.html"><img class="brand-logo" src="assets/images/logo.webp" alt="Holidays Factory" /></a>
-      <span class="badge-admin">Demo admin</span>
-      <a class="btn btn-outline btn-sm" href="index.html" style="margin-left:auto">Back to site</a>
+      <a class="brand" href="index.html" aria-label="Holidays Factory home"><img class="brand-logo" src="assets/images/logo.webp" alt="Holidays Factory" /></a>
+      <span class="badge-admin">Admin Panel</span>
+      <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+        <a class="btn btn-outline btn-sm" href="index.html">Back to site</a>
+        <button class="btn btn-ghost btn-sm" id="logoutAdmin" type="button" hidden>Logout</button>
+      </div>
     </div>
   </header>
 
@@ -23,16 +26,16 @@
     <section class="page-banner">
       <div class="container">
         <div class="breadcrumb"><a href="index.html">Home</a> / Admin</div>
-        <span class="eyebrow">SQLite-backed records</span>
-        <h1>Enquiries dashboard</h1>
-        <p>Live view of enquiries and newsletter sign-ups stored in <code>data/holidays_factory.db</code>.</p>
+        <span class="eyebrow">Private dashboard</span>
+        <h1>Admin Panel</h1>
+        <p>Manage enquiries and newsletter subscribers. Data source: <strong id="adminSource">Not connected</strong>.</p>
       </div>
     </section>
 
-    <div class="container" id="adminGate" style="padding:24px 0;max-width:560px">
+    <div class="container" id="adminGate" style="padding:24px 0 40px;max-width:560px">
       <div class="quote-card">
-        <h2 style="font-size:1.4rem;margin-bottom:10px">Unlock the dashboard</h2>
-        <p style="color:var(--muted);margin-bottom:16px">Enquiry and subscriber data is private. Sign in with the username and password saved in <code>.env</code> (or the admin token if you have it).</p>
+        <h2 style="font-size:1.4rem;margin-bottom:10px">Unlock dashboard</h2>
+        <p style="color:var(--muted);margin-bottom:16px">Sign in with your admin credentials. For Node backend, use <code>.env</code> credentials. For Supabase mode, dashboard opens when Supabase config is set.</p>
         <div class="field">
           <label for="adminUser">Username</label>
           <input type="text" id="adminUser" autocomplete="username" />
@@ -47,45 +50,60 @@
     </div>
 
     <div id="adminContent" hidden>
-    <section class="section">
-      <div class="container">
-        <div class="stat-strip" id="adminStats" aria-live="polite">
-          <div><strong>&mdash;</strong><span>Enquiries</span></div>
-          <div><strong>&mdash;</strong><span>Subscribers</span></div>
-          <div><strong>&mdash;</strong><span>Packages in DB</span></div>
-          <div><strong>&mdash;</strong><span>Destinations in DB</span></div>
-        </div>
-        <div style="display:flex;justify-content:flex-end;margin:26px 0 14px">
-          <button class="btn btn-primary btn-sm" id="refreshAdmin" type="button">Refresh data</button>
-        </div>
-        <p class="form-status error" id="adminError" role="status" style="display:none"></p>
+      <section class="section">
+        <div class="container">
+          <div class="stat-strip" id="adminStats" aria-live="polite">
+            <div><strong id="statEnquiries">&mdash;</strong><span>Enquiries</span></div>
+            <div><strong id="statSubscribers">&mdash;</strong><span>Subscribers</span></div>
+            <div><strong id="statPackages">&mdash;</strong><span>Packages</span></div>
+            <div><strong id="statDestinations">&mdash;</strong><span>Destinations</span></div>
+          </div>
 
-        <div class="admin-block">
-          <h2 style="font-size:1.6rem">Enquiries</h2>
-          <div class="table-wrap">
-            <table class="admin-table">
-              <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Destination</th><th>Travelers</th><th>Message</th><th>Received</th></tr></thead>
-              <tbody id="enquiryRows"><tr><td colspan="7">Loading&hellip;</td></tr></tbody>
-            </table>
+          <div class="admin-toolbar">
+            <div class="admin-toolbar-left">
+              <input type="search" id="enquirySearch" class="admin-search" placeholder="Search enquiries by name, email, destination..." aria-label="Search enquiries" />
+            </div>
+            <div class="admin-toolbar-right">
+              <button class="btn btn-outline btn-sm" id="exportEnquiries" type="button">Export enquiries CSV</button>
+              <button class="btn btn-outline btn-sm" id="exportSubscribers" type="button">Export subscribers CSV</button>
+              <button class="btn btn-primary btn-sm" id="refreshAdmin" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <p class="form-status error" id="adminError" role="status" style="display:none"></p>
+
+          <div class="admin-block">
+            <div class="admin-block-head">
+              <h2>Enquiries</h2>
+              <span class="admin-count" id="enquiryCount">0</span>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Destination</th><th>Travelers</th><th>Message</th><th>Received</th></tr></thead>
+                <tbody id="enquiryRows"><tr><td colspan="8">Loading&hellip;</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-block">
+            <div class="admin-block-head">
+              <h2>Newsletter subscribers</h2>
+              <span class="admin-count" id="subscriberCount">0</span>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Email</th><th>Subscribed</th></tr></thead>
+                <tbody id="subscriberRows"><tr><td colspan="3">Loading&hellip;</td></tr></tbody>
+              </table>
+            </div>
           </div>
         </div>
-
-        <div class="admin-block">
-          <h2 style="font-size:1.6rem">Newsletter subscribers</h2>
-          <div class="table-wrap">
-            <table class="admin-table">
-              <thead><tr><th>ID</th><th>Email</th><th>Subscribed</th></tr></thead>
-              <tbody id="subscriberRows"><tr><td colspan="3">Loading&hellip;</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
     </div>
   </main>
 
   <footer class="site-footer">
-    <div class="container"><div class="footer-bottom"><span>&copy; <span id="year">2026</span> Holidays Factory. Demo admin.</span><span>Source of truth: SQLite</span></div></div>
+    <div class="container"><div class="footer-bottom"><span>&copy; <span id="year">2026</span> Holidays Factory. Admin panel.</span><span>Private data</span></div></div>
   </footer>
 </body>
 </html>
