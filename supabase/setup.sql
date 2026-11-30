@@ -21,6 +21,12 @@ create table if not exists public.subscribers (
   created_at timestamptz not null default now()
 );
 
+grant usage on schema public to anon;
+grant select, insert on public.enquiries to anon;
+grant select, insert on public.subscribers to anon;
+grant usage, select on sequence public.enquiries_id_seq to anon;
+grant usage, select on sequence public.subscribers_id_seq to anon;
+
 alter table public.enquiries enable row level security;
 alter table public.subscribers enable row level security;
 
