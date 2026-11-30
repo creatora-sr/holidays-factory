@@ -130,16 +130,19 @@
     const error = $("#adminError");
     error.style.display = "none";
     if (!API_BASE && !hasSupabase) {
-      $("#statEnquiries").textContent = "0";
-      $("#statSubscribers").textContent = "0";
+      const readLocal = key => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } };
+      const localEnquiries = readLocal("hf_enquiries").map((r, i) => ({ id: i + 1, created_at: r.createdAt, ...r }));
+      const localSubscribers = readLocal("hf_subscribers").map((r, i) => ({ id: i + 1, created_at: r.createdAt, ...r }));
+      $("#statEnquiries").textContent = String(localEnquiries.length);
+      $("#statSubscribers").textContent = String(localSubscribers.length);
       $("#statPackages").textContent = "-";
       $("#statDestinations").textContent = "-";
-      enquiries = [];
-      subscribers = [];
+      enquiries = localEnquiries.reverse();
+      subscribers = localSubscribers.reverse();
       renderEnquiries();
       renderSubscribers();
       error.style.display = "block";
-      error.textContent = "No data backend configured. Set HF_API_BASE (Node backend) or HF_SUPABASE_URL + HF_SUPABASE_ANON_KEY in assets/js/config.js to load live enquiries and subscribers.";
+      error.textContent = "Showing browser-local demo data. For real multi-device data, set HF_API_BASE or Supabase config in assets/js/config.js.";
       return;
     }
     try {
