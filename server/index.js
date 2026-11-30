@@ -90,6 +90,22 @@ db.exec(`
     email TEXT NOT NULL UNIQUE,
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS bookings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    phone TEXT NOT NULL DEFAULT '',
+    currency TEXT NOT NULL DEFAULT 'INR',
+    trip_type TEXT NOT NULL DEFAULT 'single',
+    transport TEXT NOT NULL DEFAULT 'flight',
+    departure TEXT NOT NULL DEFAULT '',
+    arrival TEXT NOT NULL DEFAULT '',
+    adults INTEGER NOT NULL DEFAULT 2,
+    children INTEGER NOT NULL DEFAULT 0,
+    seniors INTEGER NOT NULL DEFAULT 0,
+    stops TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL
+  );
 `);
 
 /* Add new columns to databases created by earlier versions (schema migration). */
@@ -253,6 +269,62 @@ function readBody(req) {
 
 const text = (value, max = 2000) => String(value == null ? "" : value).trim().slice(0, max);
 
+const BOOKING_CURRENCIES = new Set(["INR", "USD", "EUR", "GBP"]);
+const BOOKING_TRIP_TYPES = new Set(["single", "multi"]);
+const BOOKING_TRANSPORTS = new Set(["flight", "bus"]);
+
+function clampInt(value, min, max, fallback) {
+  if (value === undefined || value === null || value === "") return fallback;
+  const n = Number(value);
+  if (!Number.isInteger(n)) return NaN;
+  return Math.min(Math.max(n, min), max);
+}
+
+function validateBooking(body) {
+  const currencyRaw = text(body.currency, 8).toUpperCase();
+  const tripTypeRaw = text(body.tripType, 16).toLowerCase();
+  const transportRaw = text(body.transport, 16).toLowerCase();
+  const adults = clampInt(body.adults, 1, 20, 2);
+  const children = clampInt(body.children, 0, 20, 0);
+  const seniors = clampInt(body.seniors, 0, 20, 0);
+
+  /* Multi-city stops: array of city names (strings). */
+  let stops = [];
+  if (Array.isArray(body.stops)) {
+    stops = body.stops.map(s => text(s, 100)).filter(Boolean).slice(0, 10);
+  } else if (typeof body.stops === "string" && body.stops.trim()) {
+    stops = body.stops.split(",").map(s => text(s, 100)).filter(Boolean).slice(0, 10);
+  }
+
+  const record = {
+    name: text(body.name, 80),
+    email: text(body.email, 254).toLowerCase(),
+    phone: text(body.phone, 40),
+    currency: BOOKING_CURRENCIES.has(currencyRaw) ? currencyRaw : "INR",
+    tripType: BOOKING_TRIP_TYPES.has(tripTypeRaw) ? tripTypeRaw : "single",
+    transport: BOOKING_TRANSPORTS.has(transportRaw) ? transportRaw : "flight",
+    departure: text(body.departure, 100),
+    arrival: text(body.arrival, 100),
+    adults,
+    children,
+    seniors,
+    stops
+  };
+
+  const errors = [];
+  if (record.name.length < 2) errors.push("name must be at least 2 characters");
+  if (!emailPattern.test(record.email)) errors.push("email must be valid");
+  if (!record.departure) errors.push("departure is required");
+  if (!record.arrival) errors.push("arrival is required");
+  if (!Number.isInteger(adults) || adults < 1 || adults > 20) errors.push("adults must be between 1 and 20");
+  if (!Number.isInteger(children) || children < 0 || children > 20) errors.push("children must be between 0 and 20");
+  if (!Number.isInteger(seniors) || seniors < 0 || seniors > 20) errors.push("seniors must be between 0 and 20");
+  if (currencyRaw && !BOOKING_CURRENCIES.has(currencyRaw)) errors.push("currency must be one of INR, USD, EUR, GBP");
+  if (tripTypeRaw && !BOOKING_TRIP_TYPES.has(tripTypeRaw)) errors.push("tripType must be single or multi");
+  if (transportRaw && !BOOKING_TRANSPORTS.has(transportRaw)) errors.push("transport must be flight or bus");
+  return { record, errors };
+}
+
 function validateEnquiry(body) {
   const rawTravelers = body.travelers;
   const travelers = rawTravelers === undefined || rawTravelers === null || rawTravelers === "" ? 2 : Number(rawTravelers);
@@ -285,7 +357,8 @@ async function handleAPI(req, res, url) {
       destinations: db.prepare("SELECT COUNT(*) AS n FROM destinations").get().n,
       packages: db.prepare("SELECT COUNT(*) AS n FROM packages").get().n,
       enquiries: db.prepare("SELECT COUNT(*) AS n FROM enquiries").get().n,
-      subscribers: db.prepare("SELECT COUNT(*) AS n FROM subscribers").get().n
+      subscribers: db.prepare("SELECT COUNT(*) AS n FROM subscribers").get().n,
+      bookings: db.prepare("SELECT COUNT(*) AS n FROM bookings").get().n
     };
     return sendJSON(res, 200, { ok: true, status: "healthy", database: path.basename(dbPath), counts, at: new Date().toISOString() });
   }
@@ -339,6 +412,26 @@ async function handleAPI(req, res, url) {
     const rows = email
       ? db.prepare("SELECT * FROM enquiries WHERE email = ? ORDER BY id DESC LIMIT ?").all(email, limit)
       : db.prepare("SELECT * FROM enquiries ORDER BY id DESC LIMIT ?").all(limit);
+    return sendJSON(res, 200, { ok: true, count: rows.length, items: rows });
+  }
+
+  if (route === "/api/bookings" && req.method === "POST") {
+    if (rateLimited(req)) return sendJSON(res, 429, { ok: false, error: "Too many requests. Please try again in 10 minutes." });
+    const body = await readBody(req);
+    const { record, errors } = validateBooking(body);
+    if (errors.length) return sendJSON(res, 400, { ok: false, errors });
+    const result = db.prepare(`INSERT INTO bookings (name, email, phone, currency, trip_type, transport, departure, arrival, adults, children, seniors, stops, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+        record.name, record.email, record.phone, record.currency, record.tripType, record.transport,
+        record.departure, record.arrival, record.adults, record.children, record.seniors,
+        JSON.stringify(record.stops), new Date().toISOString());
+    return sendJSON(res, 201, { ok: true, id: Number(result.lastInsertRowid), message: "Booking saved" });
+  }
+
+  if (route === "/api/bookings" && req.method === "GET") {
+    if (!isAdmin(req)) return sendJSON(res, 401, { ok: false, error: "Admin token required" });
+    const limit = Math.min(Number(url.searchParams.get("limit")) || 100, 500);
+    const rows = db.prepare("SELECT * FROM bookings ORDER BY id DESC LIMIT ?").all(limit);
     return sendJSON(res, 200, { ok: true, count: rows.length, items: rows });
   }
 

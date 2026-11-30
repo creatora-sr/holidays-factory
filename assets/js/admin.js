@@ -26,10 +26,14 @@
   const SUPABASE_URL = String(window.HF_SUPABASE_URL || "").replace(/\/$/, "");
   const SUPABASE_ANON_KEY = String(window.HF_SUPABASE_ANON_KEY || "").trim();
   const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+  /* Same-origin backend: when served over http(s) with nothing else configured,
+     /api/* lives on this origin (node server/index.js). */
+  const sameOriginApi = !API_BASE && !hasSupabase && (window.location.protocol === "http:" || window.location.protocol === "https:");
+  const useBackend = Boolean(API_BASE) || hasSupabase || sameOriginApi;
 
   function setSource() {
     if (!sourceLabel) return;
-    if (API_BASE) sourceLabel.textContent = "Node backend";
+    if (API_BASE || sameOriginApi) sourceLabel.textContent = "Node backend";
     else if (hasSupabase) sourceLabel.textContent = "Supabase";
     else sourceLabel.textContent = "Not configured";
   }
@@ -129,7 +133,7 @@
   async function load() {
     const error = $("#adminError");
     error.style.display = "none";
-    if (!API_BASE && !hasSupabase) {
+    if (!useBackend) {
       const readLocal = key => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } };
       const localEnquiries = readLocal("hf_enquiries").map((r, i) => ({ id: i + 1, created_at: r.createdAt, ...r }));
       const localSubscribers = readLocal("hf_subscribers").map((r, i) => ({ id: i + 1, created_at: r.createdAt, ...r }));
@@ -172,7 +176,7 @@
     const password = passwordInput.value;
     if (!username || !password) { gateError.textContent = "Enter both email and password."; return; }
 
-    if (!API_BASE) {
+    if (!useBackend) {
       const adminEmail = String(window.HF_ADMIN_EMAIL || "").trim();
       const adminPassword = String(window.HF_ADMIN_PASSWORD || "");
       if (adminEmail && adminPassword && username === adminEmail && password === adminPassword) {

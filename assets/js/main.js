@@ -86,25 +86,46 @@
     return { ok: true, ...data };
   }
 
+  async function postToBackend(base, endpoint, payload) {
+    const response = await fetch(base + endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) {
+      const error = new Error((data.errors || []).join(", ") || data.error || "Request failed");
+      error.status = response.status;
+      error.apiError = true;
+      throw error;
+    }
+    return data;
+  }
+
   async function apiPost(endpoint, payload) {
     if (window.location.protocol === "file:" && !API_BASE && !FORM_ENDPOINT && !hasSupabase) throw new Error("API unavailable for file:// pages");
-    if (API_BASE) {
-      const response = await fetch(API_BASE + endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.ok) {
-        const error = new Error((data.errors || []).join(", ") || data.error || "Request failed");
-        error.status = response.status;
-        error.apiError = true;
-        throw error;
-      }
-      return data;
-    }
+    // 1) Explicitly configured backend base wins.
+    if (API_BASE) return postToBackend(API_BASE, endpoint, payload);
 
     const tasks = [];
+    // 2) Same-origin backend: when the page is served over http(s) with no
+    //    other backend configured, the Holidays Factory API lives on this
+    //    origin (node server/index.js). On static hosting the request 404s /
+    //    405s and we fall through to (3) or reject so callers can go offline.
+    if (window.location.protocol !== "file:" && !FORM_ENDPOINT && !hasSupabase) {
+      tasks.push(
+        postToBackend("", endpoint, payload)
+          .then(r => ({ source: "api", r }))
+          .catch(error => {
+            const status = error && error.status;
+            // real API response from our backend (e.g. 400 validation, 429) -> surface it;
+            // 404/405/501 or no structured response -> no same-origin backend -> offline fallback
+            if (error && error.apiError && status !== 404 && status !== 405 && status !== 501) throw error;
+            throw new Error("No backend configured");
+          })
+      );
+    }
+    // 3) Formspree-style endpoint and Supabase (both, in parallel).
     if (FORM_ENDPOINT) tasks.push(postFormEndpoint(endpoint, payload).then(r => ({ source: "form", r })));
     if (hasSupabase) tasks.push(postSupabase(endpoint, payload).then(r => ({ source: "supabase", r })));
     if (!tasks.length) throw new Error("No backend configured");
@@ -116,6 +137,10 @@
     throw (firstErr && firstErr.reason) || new Error("Submission failed");
   }
 
+  /* Expose for standalone page scripts (e.g. bookings.js). */
+  window.HF = window.HF || {};
+  window.HF.apiPost = apiPost;
+
   function saveLocal(key, record) {
     let records = [];
     try {
@@ -126,6 +151,8 @@
     records.push({ ...record, createdAt: new Date().toISOString() });
     localStorage.setItem(key, JSON.stringify(records));
   }
+
+  window.HF.saveLocal = saveLocal;
 
   /* ---------- Travel mode: India = Bus, overseas = Flight ---------- */
   const DOMESTIC_DESTINATIONS = ["Manali & Kasol", "Dharamshala & McLeodGanj", "Shimla", "Jibi Tungnath", "Kashmir"];

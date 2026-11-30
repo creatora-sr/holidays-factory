@@ -30,7 +30,8 @@ async page => {
       overflow: document.documentElement.scrollWidth > window.innerWidth
     }));
     check("TC-01:" + name, response.status() === 200 && info.title.length > 10 && info.lang === "en", JSON.stringify(info));
-    check("TC-02:" + name, info.nav === 6 && info.active.length === 1 && info.mail && info.tel, "nav=" + info.nav + " active=" + info.active.join(",") + " mail=" + info.mail + " tel=" + info.tel);
+    /* nav count varies per page (5-8 links); require a populated nav + one active link */
+    check("TC-02:" + name, info.nav >= 5 && info.active.length === 1 && info.mail && info.tel, "nav=" + info.nav + " active=" + info.active.join(",") + " mail=" + info.mail + " tel=" + info.tel);
     check("TC-18:" + name, info.year === String(new Date().getFullYear()), info.year);
     check("TC-19-desktop:" + name, !info.overflow, "overflow=" + info.overflow);
   }
