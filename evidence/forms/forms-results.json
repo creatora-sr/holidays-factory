@@ -1,24 +1,24 @@
 {
-  "runAt": "2026-11-30T06:25:19.360Z",
+  "runAt": "2026-11-30T06:40:38.862Z",
   "base": "http://127.0.0.1:4173",
   "testData": {
-    "contactEmail": "e2e.contact.1796019902825@example.com",
-    "newsletterEmail": "e2e.newsletter.1796019902825@example.com",
-    "newsletterEmail2": "e2e.newsletter.bookings.1796019902825@example.com",
-    "bookingEmail": "e2e.booking.1796019902825@example.com"
+    "contactEmail": "e2e.contact.1796020823929@example.com",
+    "newsletterEmail": "e2e.newsletter.1796020823929@example.com",
+    "newsletterEmail2": "e2e.newsletter.bookings.1796020823929@example.com",
+    "bookingEmail": "e2e.booking.1796020823929@example.com"
   },
   "total": 36,
   "passed": 36,
   "failed": 0,
   "before": {
-    "enquiries": 51,
-    "subscribers": 47,
-    "bookings": 7
+    "enquiries": 54,
+    "subscribers": 50,
+    "bookings": 9
   },
   "after": {
-    "enquiries": 52,
-    "subscribers": 49,
-    "bookings": 9
+    "enquiries": 55,
+    "subscribers": 52,
+    "bookings": 11
   },
   "consoleErrors": [],
   "pageErrors": [],
@@ -51,12 +51,12 @@
     {
       "id": "CONTACT-06 valid submit saved via API",
       "status": "PASS",
-      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Enquiry #52 is saved in our system. A travel designer will contact you within 24 hours.\",\"nameAfterReset\":\"\",\"source\":\"api\"}"
+      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Enquiry #55 is saved in our system. A travel designer will contact you within 24 hours.\",\"nameAfterReset\":\"\",\"source\":\"api\"}"
     },
     {
       "id": "CONTACT-07 form reset after success",
       "status": "PASS",
-      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Enquiry #52 is saved in our system. A travel designer will contact you within 24 hours.\",\"nameAfterReset\":\"\",\"source\":\"api\"}"
+      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Enquiry #55 is saved in our system. A travel designer will contact you within 24 hours.\",\"nameAfterReset\":\"\",\"source\":\"api\"}"
     },
     {
       "id": "CONTACT-08 toast shown",
@@ -66,12 +66,12 @@
     {
       "id": "CONTACT-09 persisted in SQLite",
       "status": "PASS",
-      "detail": "{\"id\":52,\"name\":\"E2E Traveller\",\"email\":\"e2e.contact.1796019902825@example.com\",\"phone\":\"+91 98765 43210\",\"destination\":\"Singapore\",\"month\":\"December\",\"travelers\":3,\"message\":\"Two adults plus one child, 5 nights in December, honeymoon style\",\"created_at\":\"2026-11-30T06:25:08.481Z\"}"
+      "detail": "{\"id\":55,\"name\":\"E2E Traveller\",\"email\":\"e2e.contact.1796020823929@example.com\",\"phone\":\"+91 98765 43210\",\"destination\":\"Singapore\",\"month\":\"December\",\"travelers\":3,\"message\":\"Two adults plus one child, 5 nights in December, honeymoon style\",\"created_at\":\"2026-11-30T06:40:29.710Z\"}"
     },
     {
       "id": "CONTACT-10 admin API read-back",
       "status": "PASS",
-      "detail": "{\"ok\":true,\"count\":1,\"items\":[{\"id\":52,\"name\":\"E2E Traveller\",\"email\":\"e2e.contact.1796019902825@example.com\",\"phone\":\"+91 98765 43210\",\"destination\":\"Singapore\",\"month\":\"December\",\"travelers\":3,\"message\":\"Two adults plus one child, 5 nights in December, honeymoon style\",\"created_at\":\"2026-11-30T06:25:08.481Z\"}]}"
+      "detail": "{\"ok\":true,\"count\":1,\"items\":[{\"id\":55,\"name\":\"E2E Traveller\",\"email\":\"e2e.contact.1796020823929@example.com\",\"phone\":\"+91 98765 43210\",\"destination\":\"Singapore\",\"month\":\"December\",\"travelers\":3,\"message\":\"Two adults plus one child, 5 nights in December, honeymoon style\",\"created_at\":\"2026-11-30T06:40:29.710Z\"}]}"
     },
     {
       "id": "NEWS-01 invalid email blocked",
@@ -86,7 +86,7 @@
     {
       "id": "NEWS-03 persisted in SQLite",
       "status": "PASS",
-      "detail": "{\"id\":72,\"email\":\"e2e.newsletter.1796019902825@example.com\",\"created_at\":\"2026-11-30T06:25:09.964Z\"}"
+      "detail": "{\"id\":77,\"email\":\"e2e.newsletter.1796020823929@example.com\",\"created_at\":\"2026-11-30T06:40:31.394Z\"}"
     },
     {
       "id": "NEWS-04 duplicate handled",
@@ -96,7 +96,7 @@
     {
       "id": "NEWS-05 admin API read-back",
       "status": "PASS",
-      "detail": "count=48"
+      "detail": "count=51"
     },
     {
       "id": "BOOK-01 form present",
@@ -146,22 +146,22 @@
     {
       "id": "BOOK-10 booking saved via API",
       "status": "PASS",
-      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Booking request #8 is saved in our system. A travel designer will confirm your booking and pricing.\",\"source\":\"api\",\"nameAfterReset\":\"\"}"
+      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Booking request #10 is saved in our system. A travel designer will confirm your booking and pricing.\",\"source\":\"api\",\"nameAfterReset\":\"\"}"
     },
     {
       "id": "BOOK-11 form reset after success",
       "status": "PASS",
-      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Booking request #8 is saved in our system. A travel designer will confirm your booking and pricing.\",\"source\":\"api\",\"nameAfterReset\":\"\"}"
+      "detail": "{\"statusClass\":\"form-status success\",\"msg\":\"Thanks! Booking request #10 is saved in our system. A travel designer will confirm your booking and pricing.\",\"source\":\"api\",\"nameAfterReset\":\"\"}"
     },
     {
       "id": "BOOK-12 persisted in SQLite",
       "status": "PASS",
-      "detail": "{\"id\":8,\"name\":\"Ria Booking\",\"email\":\"e2e.booking.1796019902825@example.com\",\"phone\":\"+91 93183 86781\",\"currency\":\"INR\",\"trip_type\":\"single\",\"transport\":\"flight\",\"departure\":\"DEL\",\"arrival\":\"SIN\",\"adults\":2,\"children\":1,\"seniors\":0,\"stops\":\"[]\",\"created_at\":\"2026-11-30T06:25:14.431Z\"}"
+      "detail": "{\"id\":10,\"name\":\"Ria Booking\",\"email\":\"e2e.booking.1796020823929@example.com\",\"phone\":\"+91 93183 86781\",\"currency\":\"INR\",\"trip_type\":\"single\",\"transport\":\"flight\",\"departure\":\"DEL\",\"arrival\":\"SIN\",\"adults\":2,\"children\":1,\"seniors\":0,\"stops\":\"[]\",\"created_at\":\"2026-11-30T06:40:35.229Z\"}"
     },
     {
       "id": "BOOK-13 admin API read-back",
       "status": "PASS",
-      "detail": "count=8"
+      "detail": "count=10"
     },
     {
       "id": "BOOK-14 multi-city add stop",
@@ -171,7 +171,7 @@
     {
       "id": "BOOK-15 multi-city persisted",
       "status": "PASS",
-      "detail": "{\"id\":9,\"name\":\"Multi City Traveller\",\"email\":\"e2e.multi.1796019902825@example.com\",\"phone\":\"\",\"currency\":\"INR\",\"trip_type\":\"multi\",\"transport\":\"flight\",\"departure\":\"DEL\",\"arrival\":\"SIN\",\"adults\":2,\"children\":0,\"seniors\":0,\"stops\":\"[\\\"Dubai\\\",\\\"Bangkok\\\"]\",\"created_at\":\"2026-11-30T06:25:17.003Z\"}"
+      "detail": "{\"id\":11,\"name\":\"Multi City Traveller\",\"email\":\"e2e.multi.1796020823929@example.com\",\"phone\":\"\",\"currency\":\"INR\",\"trip_type\":\"multi\",\"transport\":\"flight\",\"departure\":\"DEL\",\"arrival\":\"SIN\",\"adults\":2,\"children\":0,\"seniors\":0,\"stops\":\"[\\\"Dubai\\\",\\\"Bangkok\\\"]\",\"created_at\":\"2026-11-30T06:40:36.959Z\"}"
     },
     {
       "id": "NEWS-06 bookings-page newsletter persisted",
@@ -201,7 +201,7 @@
     {
       "id": "META-03 counts increased",
       "status": "PASS",
-      "detail": "before={\"enquiries\":51,\"subscribers\":47,\"bookings\":7} after={\"enquiries\":52,\"subscribers\":49,\"bookings\":9}"
+      "detail": "before={\"enquiries\":54,\"subscribers\":50,\"bookings\":9} after={\"enquiries\":55,\"subscribers\":52,\"bookings\":11}"
     }
   ]
 }

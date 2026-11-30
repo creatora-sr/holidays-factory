@@ -1,33 +1,43 @@
-# GitHub Pages Deployment — Holidays Factory
+# GitHub Pages / Firebase Deployment — Holidays Factory
 
-GitHub Pages serves the **static front end only**: all `.html`, `assets/**`, `.nojekyll`. It does **not** run `server/index.js`, so there is **no same-origin `/api/*`** on a Pages URL.
+## Backend = Firebase (no Supabase)
 
-## Two ways to publish
+The forms backend is **Firebase Firestore** (project `holidays-factory`), login is **Firebase Authentication**. There is **no Supabase**. Nothing in this app posts to Supabase.
 
-### A) Static site + Supabase backend (works on Pages)
+- Forms (`assets/js/main.js apiPost`, ordered, first success, no double-post): **Firebase Firestore first** (`window.HF_FIREBASE_PROJECT_ID` + `HF_FIREBASE_API_KEY`), then **same-origin Node** (`node server/index.js`, used when Firebase not configured), then **Formspree** `HF_FORM_ENDPOINT`; **offline `localStorage`** fallback (`hf_enquiries`/`hf_subscribers`/`hf_bookings`).
+- Contact/enquiry → Firestore `enquiries`; newsletter → `subscribers`; **booking → `bookings`**.
+- **Firebase web `apiKey` is NOT secret.** Security = **Firestore security rules** (`firebase/firestore.rules`) + **Firebase Auth**.
+- `admin.html` → **Firebase Auth `accounts:signInWithPassword`** + Firestore reads (`request.auth`); `X-Admin-Token` when using the Node backend.
 
-1. **Create Supabase tables/RLS:** run `supabase/setup.sql` in your Supabase SQL Editor. It creates `enquiries`, `subscribers`, **and `bookings`**, grants `anon` insert/select, enables Row Level Security + public policies. **(If your project predates the `bookings` change, re-run `supabase/setup.sql`.)** Consider removing the `public read …` policies and reading admin data via a service-role server instead.
-2. **Set frontend config** in `assets/js/config.js`: `HF_SUPABASE_URL`, `HF_SUPABASE_ANON_KEY` (publishable anon key; RLS protects data). **No admin password is committed** (`window.HF_ADMIN_PASSWORD=""`).
-3. **Pages:** repo **Settings → Pages → Deploy from a branch → `main` / root `/`**; `.nojekyll` already present. Pages URL e.g. `https://creatora-sr.github.io/holidays-factory/`.
-4. **Forms** (`apiPost`, ordered, first success, no double-post): same-origin Node (absent on Pages → skipped) → `HF_FORM_ENDPOINT` (Formspree) → **Supabase**; offline `localStorage` fallback (`hf_enquiries`/`hf_subscribers`/`hf_bookings`).
-   - Contact/enquiry → Supabase `enquiries`; newsletter → `subscribers`; **booking → `bookings`** (table from `setup.sql`). 
-   - **No CSP is added by Pages**, so Supabase `connect-src` isn't blocked. (If you serve via the Node backend, it adds `connect-src` incl. Supabase.)
-5. **Admin:** `admin.html` reads Supabase. Login uses `POST /api/admin/login` when a Node backend exists; otherwise a **static fallback only if a deployment explicitly sets `window.HF_ADMIN_EMAIL` + `window.HF_ADMIN_PASSWORD`** (not committed). **For real admin security use the Node backend (`/api/admin/login` + `X-Admin-Token`).** `admin.html` is noindexed.
+## Apply Firestore rules (nothing deleted)
+```powershell
+firebase use holidays-factory
+firebase deploy --only firestore:rules      # firebase/firestore.rules (create-only forms + admin read)
+```
+Rules `create` public forms; **read/update/delete require `request.auth`**; no `drop`/`delete` in the rules.
 
-### B) Node backend (fully verified here; best for admin + no Supabase)
+## Firebase Auth (one-time, in Firebase console — can't be fully scripted)
+1. **Authentication → Get started → Sign-in method → Email/Password → Enable.**
+2. **Add admin user** `holidaysfactory26@gmail.com` + a **strong password you keep** (not committed). 
+3. (Optional) custom claim / `admins/{uid}` for stricter admin in rules.
+4. CSP `connect-src` allows `*.googleapis.com` + `*.firebaseapp.com` (Node backend adds these; static Pages has no CSP).
 
-Host `node server/index.js` (**Node ≥24**, `node:sqlite`, persistent disk). Serve frontend + `/api/*`. See **`docs/PUBLISHING.md`**. On Node you don't need Supabase; set `HF_API_BASE` to your API origin. **This path was verified end-to-end: contact/enquiry + newsletter + booking → SQLite, admin → Node, 36/36 + 12/12.** 
+## Publishing (GitHub Pages or Firebase Hosting)
 
-## What works on Pages (static)
+### GitHub Pages (static + Firebase backend)
+Repo **Settings → Pages** → branch `main` root `/`; `.nojekyll`. The repo's `.github/workflows/pages.yml` builds a **clean `dist`**. Or my verified **`gh-pages`** branch (clean site only).
+- Frontend `assets/js/config.js`: `HF_FIREBASE_PROJECT_ID=holidays-factory`, `HF_FIREBASE_API_KEY=…`, `HF_FIREBASE_AUTH_DOMAIN`. **No secret committed.** 
+- **No `HF_API_BASE`** needed for Firebase-only. 
 
-- Navigation, responsive layouts, quick planner, package filters/chips/dialog, FAQ.
-- Newsletter + enquiry + **booking** validate locally; with Supabase configured they persist; otherwise offline `localStorage` fallback with explicit device-only message.
-- All copy + local images; email `holidaysfactory26@gmail.com`.
+### Firebase Hosting (static + Firebase backend)
+```powershell
+firebase use holidays-factory
+firebase deploy --only hosting,firestore:rules
+```
+`firebase.json` `hosting.public="."` + `ignore` (no secrets/evidence). Site + Firestore + Firebase Auth same project.
 
-## What needs a backend
+### OR Node backend (also fully verified)
+`node server/index.js` (Node ≥24, SQLite, `/api/*`, `/api/admin/login`, `X-Admin-Token`) + `HF_API_BASE`. **Works without Firebase.** `docs/PUBLISHING.md`.
 
-- **Node-only:** SQLite persistence (`node server/index.js`), `/api/admin/login`, `X-Admin-Token`, `GET /api/*`, `/api/health`. 
-- **Supabase path** needs `supabase/setup.sql` applied + RLS; admin reads need Supabase policies (or service-role server).
-
-## CSP note
-Node backend sends `default-src 'self'; script-src 'self'; connect-src 'self' <Supabase origin> …`. If forms use a separate API origin (`HF_API_BASE`) or Formspree/Supabase on the Node server, ensure `connect-src` allows it. Pages adds no CSP.
+## Nothing deleted
+Publishing + rules are additive; **no `drop table`, `delete`, `truncate`, `rm`, history rewrite, force-push.**

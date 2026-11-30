@@ -5,9 +5,12 @@ window.HF_API_BASE = window.HF_API_BASE || ""; // e.g. "https://your-backend.exa
 // 2) Formspree for form submissions (recommended for static/public site).
 window.HF_FORM_ENDPOINT = window.HF_FORM_ENDPOINT || ""; // e.g. "https://formspree.io/f/xxxxxxx"
 
-// 3) Supabase for storing enquiries/subscribers data (optional, works with static site).
-window.HF_SUPABASE_URL = window.HF_SUPABASE_URL || "https://snulpkbgujcltzhlxmaf.supabase.co";
-window.HF_SUPABASE_ANON_KEY = window.HF_SUPABASE_ANON_KEY || "sb_publishable_2yxaK-wZuR1j_BvrngIY8w_ULzwKrGR";
+// 3) Firebase / Firestore for storing enquiries/subscribers/bookings (holidays-factory Firebase backend).
+//    Firebase web apiKey is NOT secret; security is via Firestore rules (firebase/firestore.rules).
+//    Firebase Auth admin login uses these too. NOTHING secret is committed.
+window.HF_FIREBASE_PROJECT_ID = window.HF_FIREBASE_PROJECT_ID || "holidays-factory";
+window.HF_FIREBASE_API_KEY = window.HF_FIREBASE_API_KEY || "AIzaSyCqf4wPkodySP32mlIuB50M3tXs6q15UmQ";
+window.HF_FIREBASE_AUTH_DOMAIN = window.HF_FIREBASE_AUTH_DOMAIN || "holidays-factory.firebaseapp.com";
 
 // 4) Admin login. Real security: use the Node backend (POST /api/admin/login)
 //    with ADMIN_USERNAME / ADMIN_PASSWORD in the server-side .env (gitignored).

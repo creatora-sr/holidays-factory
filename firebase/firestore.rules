@@ -1,0 +1,69 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---- Public forms (holidays-factory front end) ----
+       Anyone may CREATE a submission; nobody anonymous can read/update/delete.
+       NOTHING in these rules deletes or rewrites data. */
+
+    match /enquiries/{docId} {
+      allow create: if isValidEnquiry(request.resource.data);
+      allow read, update, delete: if isAdmin();   // admin (Firebase Auth) only
+    }
+
+    match /subscribers/{docId} {
+      allow create: if isValidSubscriber(request.resource.data);
+      allow read, update, delete: if isAdmin();   // admin (Firebase Auth) only
+    }
+
+    match /bookings/{docId} {
+      allow create: if isValidBooking(request.resource.data);
+      allow read, update, delete: if isAdmin();   // admin (Firebase Auth) only
+    }
+
+    /* ---- helpers ---- */
+    function isAdmin() {
+      // Firebase Auth; admin reads need a verified signed-in user.
+      // For stricter control, check a custom claim or admins/{uid} doc.
+      return request.auth != null;
+    }
+
+    function isValidEnquiry(d) {
+      return d.keys().hasAll(['name', 'email', 'message'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 80
+        && d.email is string && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') && d.email.size() <= 254
+        && d.message is string && d.message.size() >= 5 && d.message.size() <= 2000
+        && (!('phone' in d) || d.phone is string)
+        && (!('destination' in d) || d.destination is string)
+        && (!('month' in d) || d.month is string)
+        && (!('travelers' in d) || (d.travelers is int && d.travelers >= 1 && d.travelers <= 20));
+    }
+
+    function isValidSubscriber(d) {
+      return d.keys().hasAll(['email'])
+        && d.email is string && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') && d.email.size() <= 254;
+    }
+
+    function isValidBooking(d) {
+      return d.keys().hasAll(['name', 'email', 'departure', 'arrival'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 80
+        && d.email is string && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') && d.email.size() <= 254
+        && d.departure is string && d.departure.size() >= 1
+        && d.arrival is string && d.arrival.size() >= 1
+        && (!('phone' in d) || d.phone is string)
+        && (!('currency' in d) || d.currency in ['INR', 'USD', 'EUR', 'GBP'])
+        && (!('tripType' in d) || d.tripType in ['single', 'multi'])
+        && (!('transport' in d) || d.transport in ['flight', 'bus'])
+        && (!('adults' in d) || (d.adults is int && d.adults >= 1 && d.adults <= 20))
+        && (!('children' in d) || (d.children is int && d.children >= 0 && d.children <= 20))
+        && (!('seniors' in d) || (d.seniors is int && d.seniors >= 0 && d.seniors <= 20))
+        && (!('stops' in d) || d.stops is list);
+    }
+
+    /* Everything else: deny. */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

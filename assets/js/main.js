@@ -40,34 +40,71 @@
     window.__hfToastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
   }
 
-  /* Backend first, then Supabase/Formspree, then localStorage fallback. */
+  /* Backend first, then Firebase/Firestore, then Formspree, then localStorage fallback. */
   const API_BASE = String(window.HF_API_BASE || "").replace(/\/$/, "");
   const FORM_ENDPOINT = String(window.HF_FORM_ENDPOINT || "").trim();
-  const SUPABASE_URL = String(window.HF_SUPABASE_URL || "").replace(/\/$/, "");
-  const SUPABASE_ANON_KEY = String(window.HF_SUPABASE_ANON_KEY || "").trim();
-  const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+  const FIREBASE_PROJECT_ID = String(window.HF_FIREBASE_PROJECT_ID || "").trim();
+  const FIREBASE_API_KEY = String(window.HF_FIREBASE_API_KEY || "").trim(); // Firebase web apiKey is NOT secret; Firestore rules protect data
+  const hasFirebase = Boolean(FIREBASE_PROJECT_ID && FIREBASE_API_KEY);
 
-  async function postSupabase(endpoint, payload) {
-    const table = endpoint.replace("/api/", "").replace(/[^a-z_]/gi, "");
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        Prefer: "return=representation"
-      },
-      body: JSON.stringify(payload)
+  /* ---- Firebase Firestore REST (no npm package needed) ---- */
+  const FIREBASE_INT_FIELDS = { travelers: 1, adults: 1, children: 1, seniors: 1 };
+  function fsValue(v) {
+    if (v == null) return { nullValue: null };
+    if (typeof v === "boolean") return { booleanValue: v };
+    if (typeof v === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+    if (Array.isArray(v)) return { arrayValue: { values: v.map(fsValue) } };
+    return { stringValue: String(v) };
+  }
+  function fsDocument(payload) {
+    const fields = {};
+    Object.keys(payload || {}).forEach(k => { fields[k] = fsValue(payload[k]); });
+    return { fields };
+  }
+
+  async function postFirebase(endpoint, payload) {
+    const collection = endpoint.replace("/api/", "").replace(/[^a-z_]/gi, "");
+    const data = Object.assign({}, payload, { created_at: new Date().toISOString() });
+    // coerce known integer fields
+    Object.keys(FIREBASE_INT_FIELDS).forEach(k => {
+      if (data[k] !== undefined && data[k] !== null && data[k] !== "") {
+        const n = Number(data[k]);
+        if (Number.isInteger(n)) data[k] = n;
+      }
     });
-    const data = await response.json().catch(() => ({}));
+    if (data.email && typeof data.email === "string") data.email = data.email.trim().toLowerCase();
+    if (data.travelers !== undefined && data.travelers !== null && data.travelers !== "" && !Number.isInteger(data.travelers)) delete data.travelers;
+
+    const base = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${collection}`;
+    let url = `${base}?key=${FIREBASE_API_KEY}`;
+    let method = "POST";
+    if (collection === "subscribers" && data.email) {
+      // stable doc id = email; create-only (never overwrite existing subscriber); duplicate -> ALREADY_EXISTS
+      const docId = data.email.replace(/[^a-z0-9._@-]/gi, "_");
+      url = `${base}?key=${FIREBASE_API_KEY}&documentId=${encodeURIComponent(docId)}`;
+      method = "POST";
+    }
+
+    const response = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fsDocument(data))
+    });
+    const out = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const error = new Error((data && data.message) || "Supabase request failed");
+      const msg = (out && out.error && out.error.message) || "Firebase Firestore request failed";
+      const duplicate = response.status === 409 || /ALREADY_EXISTS/i.test(msg);
+      const error = new Error(msg);
       error.status = response.status;
       error.apiError = true;
+      error.duplicate = duplicate;
+      // newsletter duplicate is a success case for subscribers
+      if (collection === "subscribers" && duplicate) return { ok: true, duplicate: true, message: "Already subscribed" };
       throw error;
     }
-    const row = Array.isArray(data) ? data[0] : data;
-    return { ok: true, id: row && row.id, data: row, duplicate: false };
+    const docName = out && out.name ? out.name : "";
+    const id = docName ? docName.split("/").pop() : "";
+    return { ok: true, id, data: out, duplicate: false };
   }
 
   async function postFormEndpoint(endpoint, payload) {
@@ -103,19 +140,19 @@
   }
 
   async function apiPost(endpoint, payload) {
-    if (window.location.protocol === "file:" && !API_BASE && !FORM_ENDPOINT && !hasSupabase) throw new Error("API unavailable for file:// pages");
+    if (window.location.protocol === "file:" && !API_BASE && !FORM_ENDPOINT && !hasFirebase) throw new Error("API unavailable for file:// pages");
     // 1) Explicitly configured backend base wins.
     if (API_BASE) return postToBackend(API_BASE, endpoint, payload);
 
     const onHttp = window.location.protocol !== "file:";
     // Ordered providers; try in order, FIRST success wins (never double-post).
     const providers = [];
-    // 2) Same-origin Node backend (node server/index.js): /api/* on this origin.
-    if (onHttp) providers.push({ source: "api", run: () => postToBackend("", endpoint, payload) });
-    // 3) Formspree-style endpoint.
+    // 2) Firebase Firestore (holidays-factory Firebase backend).
+    if (hasFirebase) providers.push({ source: "firebase", run: () => postFirebase(endpoint, payload) });
+    // 3) Same-origin Node backend (node server/index.js): /api/* on this origin (used when Firebase not configured).
+    if (onHttp && !hasFirebase) providers.push({ source: "api", run: () => postToBackend("", endpoint, payload) });
+    // 4) Formspree-style endpoint.
     if (FORM_ENDPOINT) providers.push({ source: "form", run: () => postFormEndpoint(endpoint, payload) });
-    // 4) Supabase.
-    if (hasSupabase) providers.push({ source: "supabase", run: () => postSupabase(endpoint, payload) });
     if (!providers.length) throw new Error("No backend configured");
 
     let lastError = null;

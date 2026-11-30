@@ -1,0 +1,33 @@
+{
+  "firestore": {
+    "rules": "firebase/firestore.rules",
+    "indexes": "firebase/firestore.indexes.json"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".git/**",
+      ".env",
+      ".env.*",
+      ".gitignore",
+      ".firebaserc",
+      ".env*",
+      "data/**",
+      "server/**",
+      "node_modules/**",
+      "evidence/**",
+      "docs/**",
+      "tests/**",
+      "scripts/**",
+      "supabase/**",
+      "python-site/**",
+      "custom-features/**",
+      "complete-site-code/**",
+      "demo-frames/**",
+      "dist/**",
+      "*.zip",
+      "*.md"
+    ]
+  }
+}
