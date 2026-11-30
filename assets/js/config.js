@@ -11,5 +11,5 @@ window.HF_SUPABASE_ANON_KEY = window.HF_SUPABASE_ANON_KEY || ""; // public anon 
 
 // 4) Static admin login fallback (used when no Node backend is configured).
 // For real security, use the Node backend with .env credentials.
-window.HF_ADMIN_EMAIL = window.HF_ADMIN_EMAIL || "admin@holidaysfactory.in";
-window.HF_ADMIN_PASSWORD = window.HF_ADMIN_PASSWORD || "Holidays@2026#Factory";
+window.HF_ADMIN_EMAIL = window.HF_ADMIN_EMAIL || "holidaysfactory26@gmail.com";
+window.HF_ADMIN_PASSWORD = window.HF_ADMIN_PASSWORD || "hodlidays@2026#factory";
