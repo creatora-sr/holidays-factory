@@ -129,6 +129,19 @@
   async function load() {
     const error = $("#adminError");
     error.style.display = "none";
+    if (!API_BASE && !hasSupabase) {
+      $("#statEnquiries").textContent = "0";
+      $("#statSubscribers").textContent = "0";
+      $("#statPackages").textContent = "-";
+      $("#statDestinations").textContent = "-";
+      enquiries = [];
+      subscribers = [];
+      renderEnquiries();
+      renderSubscribers();
+      error.style.display = "block";
+      error.textContent = "No data backend configured. Set HF_API_BASE (Node backend) or HF_SUPABASE_URL + HF_SUPABASE_ANON_KEY in assets/js/config.js to load live enquiries and subscribers.";
+      return;
+    }
     try {
       const [health, enquiriesRes, subscribersRes] = await Promise.all([
         getJSON("/api/health"), getJSON("/api/enquiries"), getJSON("/api/subscribers")
@@ -146,7 +159,7 @@
     } catch (problem) {
       if (problem.unauthorized) return lockDashboard("Your session expired. Sign in again.");
       error.style.display = "block";
-      error.textContent = "Could not load data: " + problem.message + (API_BASE || hasSupabase ? "" : ". Set HF_API_BASE or Supabase config in assets/js/config.js.");
+      error.textContent = "Could not load data: " + problem.message;
     }
   }
 
